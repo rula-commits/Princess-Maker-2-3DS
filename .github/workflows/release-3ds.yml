@@ -1,0 +1,59 @@
+# Builds the New 3DS version from this repository and puts it in a draft release.
+# Start it by hand under Actions. Nothing is public until the draft is published.
+name: 3DS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag for the release, for example 3ds-test1
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build makerom
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends build-essential git
+          git clone -q --depth 1 -b makerom-v0.18.4 https://github.com/3DSGuy/Project_CTR.git /tmp/ctr
+          mkdir -p /tmp/ctr/makerom/bin
+          make -C /tmp/ctr/makerom deps
+          make -C /tmp/ctr/makerom program
+      - name: Build
+        run: MAKEROM=/tmp/ctr/makerom/bin/makerom bash platform/n3ds/build.sh
+      - name: Collect
+        run: |
+          mkdir dist
+          cp build-n3ds/pm2x.cia dist/
+          cp LICENSE dist/LICENSE.txt
+          cp THIRD_PARTY_NOTICES.md UPSTREAM_README.md dist/
+          cp third_party/98fmplayer/LICENSE dist/LICENSE-98fmplayer.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm2x-3ds
+          path: dist
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm2x-3ds
+          path: dist
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          (cd dist && sha256sum pm2x.cia)
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "$TAG" --notes "Draft"
