@@ -295,6 +295,17 @@ void Pc98ScriptSession::registerNativesGraph() {
                                            int widthBytes, int height) {
         if (readVariable(state, "PM2_GR_BACKUP_ACTIVE") == 0) return;
         const int bank = readVariable(state, "PM2_GR_BACKUP_BANK");
+        // GR_CLOSE puts everything back in reverse, so of two copies of one
+        // rectangle only the older counts. MAINLOOP's SHOW_EQUIP draws its window
+        // again after every change of gear: without this, half a megabyte each.
+        if (const auto* saved = findPatternBank(bank)) {
+            const auto name = "PTGT(" + std::to_string(xBytes) + "," + std::to_string(y) + "," +
+                std::to_string(std::min(widthBytes, 80 - xBytes)) + "," +
+                std::to_string(std::min(height, 400 - y)) + ")";
+            for (const auto& record : saved->records)
+                if (record.fileIndex < saved->resources.size() &&
+                    saved->resources[record.fileIndex] == name) return;
+        }
         int slot = -1;
         if (!captureWindowBankRect(state, bank, xBytes, y, widthBytes, height, slot))
             throw Error("WIDGRAP C1PATGTA failed");

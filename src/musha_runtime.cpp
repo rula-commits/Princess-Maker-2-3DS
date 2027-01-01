@@ -374,10 +374,13 @@ void MushaRuntime::shift(const MushaShift& request) {
         return static_cast<int>(result);
     };
 
-    const auto mapX = shifted(state_.map_x, request.map_dx);
-    const auto mapY = shifted(state_.map_y, request.map_dy);
-    const auto girlX = shifted(state_.girl_x, request.girl_dx);
-    const auto girlY = shifted(state_.girl_y, request.girl_dy);
+    // On the way home the scripts walk her off the map: RPG002.TXT five steps up
+    // from row 2, and the last ones are out of the picture. Stop at the edge.
+    const auto& field = state_.resources->descriptor;
+    const auto mapX = std::clamp(shifted(state_.map_x, request.map_dx), 0, field.width - 1);
+    const auto mapY = std::clamp(shifted(state_.map_y, request.map_dy), 0, field.height - 1);
+    const auto girlX = std::clamp(shifted(state_.girl_x, request.girl_dx), 0, field.width - 1 - mapX);
+    const auto girlY = std::clamp(shifted(state_.girl_y, request.girl_dy), 0, field.height - 1 - mapY);
     validate_position(state_.resources->descriptor, mapX, mapY, girlX, girlY);
 
     const auto absoluteDeltaX = static_cast<long long>(request.map_dx) +

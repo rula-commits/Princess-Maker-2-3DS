@@ -856,6 +856,9 @@ N3dsMenu n3dsReadMenu(const pm2::PM2GameStateView& view,
         else if (text.find(kLeave) != std::string::npos) menu.question = "Leave the game for now?";
     }
     if (choices && view.pendingNative != "SLCTX" && !backDisabled) menu.canGoBack = true;
+    // Lessons and belongings have no "never mind" of their own: there a right click
+    // goes back.
+    if (cards && !menu.canGoBack && !menu.items.empty()) menu.canGoBack = menu.backIsRightClick = true;
     return menu;
 }
 
@@ -1156,6 +1159,11 @@ std::string readLetter(const pm2::RetailSession& retail) {
     if (view.currentProgram == "EESTAF.TXT") { // two pages are written before the first one scrolls
         const int page = runtime.variable("PM2_ENDING_STAFF_SHOWN");
         text = page == 0 ? std::string{} : runtime.stringVariable("PM2_ENDING_STAFF_TEXT_" + std::to_string(page));
+        // The results are page 3; the farewell fades in below them.
+        if (page == 3 && runtime.variable("PM2_ENDING_ANIM_SELECTOR") == 0) {
+            const auto farewell = n3dsStoryFor(runtime.stringVariable("PM2_PIC_TEXT"), view.daughterName, view.familyName);
+            if (!farewell.empty()) return farewell;
+        }
     }
     if (text != lastText) {
         lastText = text;
@@ -1174,12 +1182,35 @@ std::string readLetter(const pm2::RetailSession& retail) {
     for (std::size_t i = top; i < lines.size() && i < top + 6; ++i) page += (page.empty() ? "" : "\n") + lines[i];
     return page;
 }
+// The opening begins with brush writing, a picture of ten lines that scrolls up.
+// English for its three parts, each from when its first line comes into view.
+const char* readScroll(const pm2::PmBasicRuntime& runtime) {
+    const int frame = runtime.variable("PM2_OPENING_SCROLL_FRAME");
+    if (frame == 0) return nullptr;
+    const int risen = frame *
+                      std::max(1, runtime.variable("PM2_ENDING_SCROLL_STEP"));
+    if (risen < 16 || risen > 810) return "";
+    if (risen < 240)
+        return "There was a city upon the earth.\n"
+               "Its king gloried in his might,\n"
+               "and its people grew proud in their wealth.";
+    if (risen < 490)
+        return "Those above slighted heaven and held no rites.\n"
+               "Those below gave themselves to wine and pleasure\n"
+               "and did no work. Angered by this, the Lord of\n"
+               "Heaven sent a decree to summon the Demon King.";
+    return "The Demon King is lord of the underworld.\n"
+           "With heaven's command,\n"
+           "he goes to strike down the earth.";
+}
 std::string readStory(const pm2::RetailSession& retail) {
     static std::string lastText, lastEnglish, lastProgram;
     static bool lastDone = false;
     const auto& view = retail.view();
     if (view.currentProgram.rfind("EEGIR", 0) == 0 || view.currentProgram == "EEWORK.TXT" ||
         view.currentProgram == "EESTAF.TXT") return readLetter(retail);
+    if (view.currentProgram == "OPENING.TXT")
+        if (const char* scroll = readScroll(retail.session().runtime())) return scroll;
     const int window = view.text.currentWindow;
     std::string text;
     if (window >= 1 && window < static_cast<int>(view.text.wids.size()) && window != 4 &&
@@ -1249,7 +1280,14 @@ std::string fillIn(const char* english, const std::vector<std::string>& found,
         c += 2;
         if (what == 'D') result += romaji(daughter);
         else if (what == 'F') result += romaji(family);
-        else if (static_cast<std::size_t>(what - '1') < found.size()) result += plain(found[what - '1']);
+        else if (static_cast<std::size_t>(what - '1') < found.size()) {
+            auto name = plain(found[what - '1']);
+            // "The guard", but "Oribu defeated the guard".
+            const auto before = result.find_last_not_of(" \"'");
+            if (name.rfind("The ", 0) == 0 && before != std::string::npos &&
+                std::string_view(".!?:\n").find(result[before]) == std::string_view::npos) name[0] = 't';
+            result += name;
+        }
     }
     return result;
 }
