@@ -31,6 +31,57 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  windows:
+    name: Build and test (Windows PC version)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: build-windows.bat
+        shell: cmd
+        run: call build-windows.bat /ci
+      - name: Test
+        shell: cmd
+        run: |
+          set PATH=C:\msys64\ucrt64\bin;%PATH%
+          ctest --test-dir build-windows --output-on-failure --timeout 300
+      - name: Starts from its own folder
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          & dist-windows\pm2x.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:SDL_VIDEODRIVER = "dummy"; $env:SDL_AUDIODRIVER = "dummy"
+          & dist-windows\pm2x.exe --sdl-self-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  n3ds-windows:
+    name: Build for 3DS on Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install devkitPro
+        shell: cmd
+        run: |
+          set MSYSTEM=MSYS
+          C:\msys64\usr\bin\bash.exe -lc "set -e; pacman-key --init; pacman-key --recv BC26F752D25B92CE272E0F44F7FD5492264BB9D0 --keyserver keyserver.ubuntu.com; pacman-key --lsign BC26F752D25B92CE272E0F44F7FD5492264BB9D0; pacman -U --noconfirm https://pkg.devkitpro.org/devkitpro-keyring.pkg.tar.zst; printf '[dkp-libs]\nServer = https://pkg.devkitpro.org/packages\n[dkp-windows]\nServer = https://pkg.devkitpro.org/packages/windows/$arch/\n' >> /etc/pacman.conf; pacman -Sy; pacman -S --noconfirm 3ds-dev"
+      - name: build-3ds.bat
+        shell: cmd
+        run: |
+          call build-3ds.bat /y
+          if not exist build-n3ds\pm2x.3dsx exit 1
+          if not exist build-n3ds\pm2x.cia exit 1
+
+  n3ds-linux:
+    name: Build for 3DS on Linux
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash platform/n3ds/build.sh
+
   release:
     name: Package release asset
     if: startsWith(github.ref, 'refs/tags/v')

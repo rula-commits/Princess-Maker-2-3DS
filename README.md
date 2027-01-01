@@ -21,6 +21,20 @@ You need your own copy of the Japanese PC-98 game; no game data is included.
 
 The engine retains the original startup MIDI selection flow and resource mapping. FM uses `.M` tracks, MT-32 uses `.MMD` tracks, and General MIDI uses the corresponding GM variants. The startup menu only offers backends that pass their runtime checks.
 
+## Build on Windows
+
+Download this project (green **Code** button, **Download ZIP**), unpack it, and:
+
+- **For the New 3DS:** install [devkitPro](https://github.com/devkitPro/installer/releases)
+  with "3DS Development" ticked, then double-click `build-3ds.bat`. You get
+  `build-n3ds\pm2x.3dsx`, and `pm2x.cia` if you let it download makerom.
+- **For the PC:** install [MSYS2](https://www.msys2.org), then double-click
+  `build-windows.bat`. You get `dist-windows\pm2x.exe`. Put your game files and `FONT.BMP`
+  in `dist-windows\game` and start it.
+
+The PC version is the plain Japanese game. The English text, touch menus and
+achievements are only in the 3DS version.
+
 ## Build on Linux
 
 Requirements: CMake 3.20+, C++20 compiler, SDL2 shared library, and POSIX threads. On Debian/Ubuntu:

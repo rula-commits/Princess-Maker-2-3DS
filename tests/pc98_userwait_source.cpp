@@ -37,7 +37,7 @@ struct Fixture {
                ("pm2x-userwait-" + std::to_string(
                    std::chrono::steady_clock::now().time_since_epoch().count()))) {
         fs::create_directories(root);
-        std::ofstream(root / "LIBINDEX.DIR")
+        std::ofstream(root / "LIBINDEX.DIR", std::ios::binary)
             << "OPENPT*A  a\r\n*         a\r\n";
         std::ofstream(root / "NAMEFILE.EMS");
     }

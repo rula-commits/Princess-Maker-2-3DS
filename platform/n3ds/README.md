@@ -87,8 +87,8 @@ touch, font, sound and saving. Press X again there to try the menus.
 ## The picture
 
 The game draws 400 rows, the top screen has 240. The game also mixes colors from rows
-of two colors, which turn into stripes when shrunk plainly. So the top screen averages
-two copies of the picture, one row apart: mixed colors become even. Y shows part of the
+and dots of two colors, which turn into stripes when shrunk plainly. So the top screen averages
+four copies of the picture, one dot apart: mixed colors become even. Y shows part of the
 picture dot for dot, with the game's own rows.
 
 ## Speed
@@ -122,20 +122,21 @@ in this repository. A dump of a real PC-98 font looks most like the original;
 
 ## Build
 
-On Windows, install devkitPro (https://devkitpro.org/wiki/Getting_Started) and
-tick "3DS Development". Open the MSYS2 window it adds, then in this folder run:
+**Windows:** install devkitPro (https://github.com/devkitPro/installer/releases) with
+"3DS Development" ticked, then double-click `build-3ds.bat` in the main folder. It can
+download `makerom`, which makes the `.cia`.
+
+**Linux and macOS:** install devkitPro's `3ds-dev` package, then run:
 
     bash platform/n3ds/build.sh
 
-The result is `build-n3ds/pm2x.3dsx`. Linux and macOS work the same way.
-
 For the `.cia`, get `makerom` from https://github.com/3DSGuy/Project_CTR/releases
-and run:
+and add it:
 
     MAKEROM=/path/to/makerom bash platform/n3ds/build.sh
 
-Test 14 was built with GCC 15.2 and devkitPro's newlib and libctru, compiled from
-source. It has not been built with a stock devkitPro install yet.
+The result is in `build-n3ds`. GitHub builds it with a normal devkitPro install after every
+change, on Windows and on Linux.
 
 ## Where things are
 

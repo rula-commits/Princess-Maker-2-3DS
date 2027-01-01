@@ -1,4 +1,7 @@
 /build*/
+/dist-windows/
+/tools/
+*.[gG][nN][xX]
 /game/
 /game_kr/
 /roms/
