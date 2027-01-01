@@ -1067,7 +1067,7 @@ bool matches(const StoryPart* part, const StoryPart* last, const Printed& text, 
             return false;
         } else {
             const auto& name = part->kind == 1 ? daughter : family;
-            if (name.empty() || text.text.compare(at, name.size(), name) != 0) return false;
+            if (text.text.compare(at, name.size(), name) != 0) return false;
             at += name.size();
         }
     }
@@ -1265,7 +1265,7 @@ std::size_t begins(const StoryLine& line, const Printed& text, std::size_t from,
             at += part.size;
         } else {
             const auto& name = part.kind == 1 ? daughter : family;
-            if (name.empty() || text.text.compare(at, name.size(), name) != 0) return 0;
+            if (text.text.compare(at, name.size(), name) != 0) return 0;
             at += name.size();
         }
     }
@@ -1278,8 +1278,11 @@ std::string fillIn(const char* english, const std::vector<std::string>& found,
         if (*c != '{') { result += *c; continue; }
         const char what = c[1];
         c += 2;
-        if (what == 'D') result += romaji(daughter);
-        else if (what == 'F') result += romaji(family);
+        if (what == 'D' || what == 'F') { // a name of signs only has no letters
+            auto name = romaji(what == 'D' ? daughter : family);
+            if (name.empty()) name = what == 'D' ? (result.empty() || result == "\"" ? "Your daughter" : "your daughter") : "...";
+            result += name;
+        }
         else if (static_cast<std::size_t>(what - '1') < found.size()) {
             auto name = plain(found[what - '1']);
             // "The guard", but "Oribu defeated the guard".
