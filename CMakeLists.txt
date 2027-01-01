@@ -8,6 +8,11 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+if(WIN32)
+  # SDL.h would rename main() and expect SDL2main; PM2X has a plain main().
+  add_compile_definitions(SDL_MAIN_HANDLED)
+endif()
+
 add_library(pm2_retail_core STATIC
   src/audio.cpp
   src/display_palette.cpp

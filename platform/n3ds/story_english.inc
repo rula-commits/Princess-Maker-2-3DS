@@ -7429,7 +7429,7 @@ constexpr StoryLine kStory[] = {
     {kStoryParts + 5580, 1, "A part-time job at the cabaret."},
     {kStoryParts + 5581, 1, "Today's work did not go well..."},
     {kStoryParts + 5582, 1, "She has that equipped now."},
-    {kStoryParts + 5583, 1, "Is this schedule all right for this month?"},
+    {kStoryParts + 5583, 1, "This is this month's schedule."},
     {kStoryParts + 5584, 1, "Starting the schedule."},
     {kStoryParts + 5585, 1, "Teach the children of good families."},
     {kStoryParts + 5586, 1, "HP and MP recover little by little."},

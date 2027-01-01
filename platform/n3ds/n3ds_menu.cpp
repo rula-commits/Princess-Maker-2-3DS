@@ -820,7 +820,10 @@ N3dsMenu n3dsReadMenu(const pm2::PM2GameStateView& view,
             N3dsMenuItem item;
             item.japanese = mainMenu ? kMainMenu[id] : trimmed(view.pendingOptions[id]);
             item.english = n3dsEnglishFor(item.japanese);
-            if (cards && id < static_cast<int>(view.pendingOptionGold.size()) &&
+            // Type 4 is the town: it has no prices, and the table still holds
+            // those of the shop visited last.
+            if (cards && view.pendingItemSelectorType != 4 &&
+                id < static_cast<int>(view.pendingOptionGold.size()) &&
                 view.pendingOptionGold[id] > 0)
                 item.price = std::to_string(view.pendingOptionGold[id]) + "G";
             if (menu.cards && id < static_cast<int>(view.pendingOptionExtra.size()))
@@ -909,8 +912,11 @@ void n3dsShowMenu(const pm2::RetailSession* retail, int focusedId,
         if (menu.stats.size() < 10) { // a small window: one line above the text
             std::string line;
             for (const auto& [name, value] : menu.stats) {
-                if (!line.empty()) line += ",  ";
-                line += name == " " ? value : name + (value.empty() ? "" : " " + value);
+                const auto part = name == " " ? value : name + (value.empty() ? "" : " " + value);
+                // Never part a name from its number.
+                const auto row = line.size() - (line.rfind('\n') + 1);
+                if (!line.empty()) line += row + part.size() + 3 > 50 ? ",\n" : ",  ";
+                line += part;
             }
             menu.stats.clear();
             if (!line.empty()) menu.story = line + (menu.story.empty() ? "" : "\n" + menu.story);

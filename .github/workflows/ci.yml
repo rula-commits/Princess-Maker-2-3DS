@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "try-*"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -30,6 +30,50 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: Build and test (Windows PC version)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build-windows.bat
+        shell: cmd
+        run: call build-windows.bat /ci
+      - name: Starts from its own folder
+        shell: cmd
+        run: |
+          set PATH=C:\Windows\System32
+          dist-windows\pm2x.exe --self-test
+      - name: Test
+        shell: cmd
+        run: |
+          set PATH=C:\msys64\ucrt64\bin;%PATH%
+          ctest --test-dir build-windows --output-on-failure
+
+  n3ds-windows:
+    name: Build for 3DS on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install devkitPro
+        shell: cmd
+        run: |
+          set MSYSTEM=MSYS
+          C:\msys64\usr\bin\bash.exe -lc "set -e; pacman-key --init; curl -fLo /tmp/k.tar.zst https://pkg.devkitpro.org/devkitpro-keyring.pkg.tar.zst; pacman -U --noconfirm /tmp/k.tar.zst; printf '[dkp-libs]\nServer = https://pkg.devkitpro.org/packages\n[dkp-windows]\nServer = https://pkg.devkitpro.org/packages/windows/$arch/\n' >> /etc/pacman.conf; pacman -Sy; pacman -S --noconfirm 3ds-dev"
+      - name: build-3ds.bat
+        shell: cmd
+        run: |
+          call build-3ds.bat /y
+          if not exist build-n3ds\pm2x.3dsx exit 1
+          if not exist build-n3ds\pm2x.cia exit 1
+
+  n3ds-linux:
+    name: Build for 3DS on Linux
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash platform/n3ds/build.sh
 
   release:
     name: Package release asset

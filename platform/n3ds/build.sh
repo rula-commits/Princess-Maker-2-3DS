@@ -3,12 +3,24 @@
 # Uses devkitPro when DEVKITARM is set (packages: 3ds-dev), otherwise set
 # CROSS, CTRU, C3D, C2D and TOOLS by hand.
 set -e
-HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
-OUT=${1:-$ROOT/build-n3ds}; mkdir -p "$OUT/obj"
+cd "$(dirname "$0")/../.."
+ROOT=.; HERE=platform/n3ds # relative, so a folder name with spaces is no problem
+OUT=${1:-build-n3ds}; mkdir -p "$OUT/obj"
+if [ -z "$DEVKITARM" ] && [ -z "$CROSS" ]; then
+  if [ ! -d "${DEVKITPRO:-/opt/devkitpro}/devkitARM" ]; then
+    echo "devkitARM was not found. Install devkitPro first: https://devkitpro.org/wiki/Getting_Started"
+    echo "and its 3DS packages: (dkp-)pacman -S 3ds-dev"
+    exit 1
+  fi
+  export DEVKITPRO=${DEVKITPRO:-/opt/devkitpro}; export DEVKITARM=$DEVKITPRO/devkitARM
+fi
 if [ -n "$DEVKITARM" ]; then
+  DEVKITPRO=${DEVKITPRO:-$(dirname "$DEVKITARM")}
   CROSS=${CROSS:-$DEVKITARM/bin/arm-none-eabi-}; TOOLS=${TOOLS:-$DEVKITPRO/tools/bin}
   INC=${INC:--I$DEVKITPRO/libctru/include}; LIBS=${LIBS:--L$DEVKITPRO/libctru/lib}; SPECS=${SPECS:-3dsx.specs}
 fi
+# On Windows, MSYS2 would turn this SD card path into one on C:.
+export MSYS2_ARG_CONV_EXCL='-DPM2X_SOURCE_DIR'
 ARCH="-march=armv6k -mtune=mpcore -mfloat-abi=hard -mfpu=vfp -mtp=soft"
 COMMON="$ARCH -I$HERE -MMD -O2 -mword-relocations -ffunction-sections -fdata-sections -D__3DS__ $INC -I$ROOT/include -w"
 # newlib's int32_t is "long"; the engine mixes it with int as desktop C++ allows.

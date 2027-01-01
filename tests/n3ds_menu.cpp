@@ -352,7 +352,7 @@ static void saveGame(const pm2::Pc98GlyphAtlas* glyphs, const std::string& out) 
     fs::remove_all(root);
     fs::create_directories(root);
     fs::copy_file(source, root / "SCNSYUGO.TXT");
-    std::ofstream(root / "LIBINDEX.DIR") << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
+    std::ofstream(root / "LIBINDEX.DIR", std::ios::binary) << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
     std::ofstream(root / "NAMEFILE.EMS");
     std::ofstream(root / "MAINLOOP.TXT", std::ios::binary)
         << "PARC(1,\"DSKTOOL.COM\",1,0)\r\n.C1=1\r\nVAL_YEAR=1210\r\nVAL_MONTH=4\r\nVAL_DAY=2\r\nVAL_WEEK=3\r\n"
@@ -453,7 +453,7 @@ static void skipOpening(const pm2::Pc98GlyphAtlas* glyphs, const std::string& ou
     for (const bool sync : {false, true}) {
         fs::remove_all(root);
         fs::create_directories(root);
-        std::ofstream(root / "LIBINDEX.DIR") << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
+        std::ofstream(root / "LIBINDEX.DIR", std::ios::binary) << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
         std::ofstream(root / "NAMEFILE.EMS");
         std::ofstream(root / "OPENING.TXT", std::ios::binary)
             << "TIMER1(600)\r\nWAIT1\r\nTIMER2(600)\r\nWAIT2\r\nTXLC(1,4,290,0)\r\nTXOPEN(1)\r\n" "\x82\xa8\x82\xcd\x82\xe6\x82\xa4\x82\xb2\x82\xb4\x82\xa2\x82\xdc\x82\xb7\x81\x44" "\r\n@P\r\nTXCLOSE(1)\r\n"
@@ -508,7 +508,7 @@ static void story(const pm2::Pc98GlyphAtlas* glyphs, const std::string& out) {
     const fs::path root = "n3ds-story-test";
     fs::remove_all(root);
     fs::create_directories(root);
-    std::ofstream(root / "LIBINDEX.DIR") << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
+    std::ofstream(root / "LIBINDEX.DIR", std::ios::binary) << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
     std::ofstream(root / "NAMEFILE.EMS");
     std::ofstream(root / "MAINLOOP.TXT", std::ios::binary) << "\x46\x4c\x41\x47\x5f\x54\x49\x4d\x45\x52\x31\x3d\x31\x0d\x0a\x57\x41\x49\x54\x5f\x54\x49\x4d\x45\x52\x31\x3d\x32\x0d\x0a\x54\x58\x4c\x43\x28\x31\x2c\x34\x2c\x32\x39\x30\x2c\x30\x29\x0d\x0a\x54\x58\x4f\x50\x45\x4e\x28\x31\x29\x0d\x0a\x82\xb5\x82\xa9\x82\xb5\x81\x43\x97\xbf\x97\x9d\x89\xae\x82\xcc\x8e\x70\x82\xaa\x8c\xa9\x82\xa6\x82\xc8\x82\xa2\x81\x45\x81\x45\x81\x45\x0d\x0a\x8d\xa1\x93\xfa\x82\xcd\x96\xb3\x8e\x96\x8e\xf6\x8b\xc6\x82\xf0\x8f\x49\x82\xa6\x82\xbd\x81\x44\x0d\x0a\x40\x50\x0d\x0a\x40\x43\x0d\x0a\x82\xc7\x82\xcc\x82\xe6\x82\xa4\x82\xc8\x8b\x78\x82\xdd\x82\xf0\x97\x5e\x82\xa6\x82\xdc\x82\xb7\x82\xa9\x81\x48\x0d\x0a\x53\x4c\x43\x54\x58\x28\x22\x82\xcd\x82\xa2\x2c\x82\xa2\x82\xa2\x82\xa6\x22\x29\x0d\x0a";
     n3dsStoryNotesOpen((root / "story.txt").string());
@@ -616,7 +616,7 @@ static void freshTap() {
     const fs::path root = "n3ds-tap-test";
     fs::remove_all(root);
     fs::create_directories(root);
-    std::ofstream(root / "LIBINDEX.DIR") << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
+    std::ofstream(root / "LIBINDEX.DIR", std::ios::binary) << "$FS\r\nOPENPT*A  a\r\n*         a\r\n";
     std::ofstream(root / "NAMEFILE.EMS");
     std::ofstream(root / "MAINLOOP.TXT", std::ios::binary)
         << "FLAG_TIMER1=1\r\nWAIT_TIMER1=2\r\nTXLC(1,4,290,0)\r\nSLCTX(\"yes,no\")\r\nTXOPEN(1)\r\n\x82\xa0\x82\xa0\r\n@P\r\n@C\r\n\x82\xa2\x82\xa2\r\n@P\r\n@C\r\n\x82\xa4\x82\xa4\r\n@P\r\n";

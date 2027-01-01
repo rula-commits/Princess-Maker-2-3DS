@@ -113,7 +113,7 @@ int main(int, char**) {
     mkdir(kGame, 0777);
     chdir(kRoot);
     openLog();
-    std::fprintf(stderr, "PM2X 3DS test 14: started\n");
+    std::fprintf(stderr, "PM2X 3DS test 15: started\n");
 
     bool isNew = false;
     APT_CheckNew3DS(&isNew);

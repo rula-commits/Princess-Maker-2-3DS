@@ -303,15 +303,13 @@ void drawPart(float srcX, float srcY, float srcW, float srcH,
     C2D_AlphaImageTint(&tint, opacity);
     C2D_DrawImageAt(image, dstX, dstY, 0.0F, opacity < 1.0F ? &tint : nullptr, dstW / srcW, dstH / srcH);
 }
-// The whole picture, smaller. The game mixes colors from rows of two colors
-// (and dots, one on, one off). Shrunk plainly, 5 rows to 3, those rows turn into
-// wide stripes. Two copies, one row apart, averaged: each screen row then holds as
-// much of the even rows as of the odd ones. Without the 800-dot mode, the same
-// goes for columns.
+// The whole picture, smaller. The game mixes colors from rows, columns and dots of
+// two colors. Shrunk plainly, 5 rows to 3, those turn into wide stripes. Four copies,
+// one dot apart both ways, averaged: each screen dot then holds as much of the one
+// color as of the other.
 void drawWhole(float dstX, float dstY, float dstW, float dstH) {
-    const int copies = gSharp ? 2 : 4;
-    for (int i = 0; i < copies; ++i)
-        drawPart(gSharp ? 0.0F : (i & 2 ? 0.5F : -0.5F), kPictureY + (i & 1 ? 0.5F : -0.5F),
+    for (int i = 0; i < 4; ++i)
+        drawPart(i & 2 ? 0.5F : -0.5F, kPictureY + (i & 1 ? 0.5F : -0.5F),
                  kFrameW, kPictureH, dstX, dstY, dstW, dstH, 1.0F / float(i + 1));
 }
 
