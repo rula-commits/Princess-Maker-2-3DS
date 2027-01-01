@@ -20,6 +20,34 @@ int n3dsSelfTest(const std::string& fontPath);
 extern "C" {
 u32 __stacksize__ = 1024 * 1024;
 u32 __ctru_linear_heap_size = 12 * 1024 * 1024;
+extern u32 __ctru_heap, __ctru_linear_heap, __ctru_heap_size;
+extern char *fake_heap_start, *fake_heap_end;
+
+// Replaces libctru's own version (zlib licence), which in libctru releases up to
+// at least the one in devkitPro on 2027-01-01 asks for all that is left as one
+// heap. With the 178 MB of a .cia that is more than the heap's address range
+// holds, and the program stopped before its first line.
+void __system_allocateHeaps(void) {
+    constexpr u32 kMost = 0x0E000000 - 0x08000000;
+    Handle limit = 0;
+    s64 total = 0, used = 0;
+    ResourceLimitType type = RESLIMIT_COMMIT;
+    if (R_FAILED(svcGetResourceLimit(&limit, CUR_PROCESS_HANDLE))) svcBreak(USERBREAK_PANIC);
+    svcGetResourceLimitLimitValues(&total, limit, &type, 1);
+    svcGetResourceLimitCurrentValues(&used, limit, &type, 1);
+    svcCloseHandle(limit);
+    const u32 left = static_cast<u32>(total - used) & ~0xFFFu;
+    if (left <= __ctru_linear_heap_size) svcBreak(USERBREAK_PANIC);
+    __ctru_heap_size = left - __ctru_linear_heap_size;
+    if (__ctru_heap_size > kMost) __ctru_heap_size = kMost;
+    const MemPerm rw = static_cast<MemPerm>(MEMPERM_READ | MEMPERM_WRITE);
+    if (R_FAILED(svcControlMemory(&__ctru_heap, 0x08000000, 0, __ctru_heap_size, MEMOP_ALLOC, rw)) ||
+        R_FAILED(svcControlMemory(&__ctru_linear_heap, 0, 0, __ctru_linear_heap_size, MEMOP_ALLOC_LINEAR, rw)))
+        svcBreak(USERBREAK_PANIC);
+    mappableInit(OS_MAP_AREA_BEGIN, OS_MAP_AREA_END);
+    fake_heap_start = reinterpret_cast<char*>(__ctru_heap);
+    fake_heap_end = fake_heap_start + __ctru_heap_size;
+}
 }
 
 namespace {
