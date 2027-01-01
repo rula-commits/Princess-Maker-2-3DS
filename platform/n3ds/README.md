@@ -91,6 +91,9 @@ and dots of two colors, which turn into stripes when shrunk plainly. So the top 
 four copies of the picture, one dot apart: mixed colors become even. Y shows part of the
 picture dot for dot, with the game's own rows.
 
+During a job or a lesson the bottom screen shows only its moving picture, dot for dot,
+with the English text below it.
+
 ## Speed
 
 Differences from the PC version, all on the 3DS only:

@@ -35,6 +35,8 @@ struct N3dsMenu {
     bool notice{};          // a message from the save screen: one big button
     std::string story;      // English for the text on show, one line each
     std::vector<std::pair<std::string, std::string>> stats; // status windows, in English
+    int sceneX{}, sceneY{}, sceneW{}, sceneH{}; // the window of a job's or lesson's
+                            // moving picture in the 640x480 frame; W is 0 without one
     std::string question;   // English title
     std::string typed;      // what was entered so far (Shift-JIS)
     bool cards{};           // shop goods and belongings: fewer, taller buttons
@@ -74,6 +76,9 @@ bool n3dsMenuVisible();
 // Without a menu: the first row of the 320x240 picture to lay over the game's
 // own (the story in English, the skip button); 240 when there is nothing.
 int n3dsOverlayTop();
+// Where the moving picture of a job or lesson is in the 640x480 frame, if one is
+// to be shown alone above the text instead of the whole small picture.
+bool n3dsScene(int& x, int& y, int& w, int& h);
 // Story text. English for one line of the game's text, or empty.
 std::string n3dsStoryFor(const std::string& line, const std::string& daughter,
                          const std::string& family);

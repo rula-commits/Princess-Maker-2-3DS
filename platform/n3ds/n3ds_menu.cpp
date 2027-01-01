@@ -601,7 +601,7 @@ std::string trimmed(const std::string& text) {
 }
 bool same(const N3dsMenu& a, const N3dsMenu& b) {
     if (a.items.size() != b.items.size() || a.canGoBack != b.canGoBack || a.mainMenu != b.mainMenu || a.cards != b.cards || a.keys != b.keys || a.months != b.months ||
-        a.skip != b.skip || a.story != b.story || a.stats != b.stats || a.numbers != b.numbers || a.slots != b.slots || a.notice != b.notice || a.question != b.question || a.typed != b.typed || a.firstId != b.firstId ||
+        a.sceneW != b.sceneW || a.sceneX != b.sceneX || a.skip != b.skip || a.story != b.story || a.stats != b.stats || a.numbers != b.numbers || a.slots != b.slots || a.notice != b.notice || a.question != b.question || a.typed != b.typed || a.firstId != b.firstId ||
         a.backIsRightClick != b.backIsRightClick || a.backX != b.backX || a.backY != b.backY ||
         a.previousX != b.previousX || a.nextX != b.nextX) return false;
     for (std::size_t i = 0; i < a.items.size(); ++i) {
@@ -925,6 +925,18 @@ void n3dsShowMenu(const pm2::RetailSession* retail, int focusedId,
             if (!line.empty()) menu.story = line + (menu.story.empty() ? "" : "\n" + menu.story);
         }
         menu.skip = view.currentProgram == "OPENING.TXT";
+        // A lesson's or a job's moving picture, from its first drawing until its window
+        // closes. Contests use a bigger window with more around it: those stay whole.
+        static bool drawn = false;
+        const int step = runtime.variable("PM2_ANIME_FUNCTION");
+        if (runtime.variable("PM2_ANIME_ACTIVE") == 0 || step == 1) drawn = false;
+        else if (step == 5) drawn = true; // 5 shows the picture that 4 and 7 made
+        if (drawn && runtime.variable("PM2_ANIME_WIDTH") == 40 && menu.items.empty() && menu.stats.empty()) {
+            menu.sceneX = runtime.variable("PM2_ANIME_X") * 8;
+            menu.sceneY = runtime.variable("PM2_ANIME_Y") + viewport.y;
+            menu.sceneW = 320;
+            menu.sceneH = runtime.variable("PM2_ANIME_HEIGHT");
+        }
     } else listOpen = false;
     n3dsShowMenu(std::move(menu), glyphs);
 }
@@ -974,6 +986,11 @@ N3dsMenuClick n3dsMenuPress(int x, int y) {
     return {};
 }
 int n3dsOverlayTop() { return gMenu.items.empty() ? gTop : 240; }
+bool n3dsScene(int& x, int& y, int& w, int& h) {
+    if (gMenu.sceneW == 0 || !gMenu.items.empty()) return false;
+    x = gMenu.sceneX; y = gMenu.sceneY; w = gMenu.sceneW; h = gMenu.sceneH;
+    return true;
+}
 
 // ---- the story in English -----------------------------------------------
 namespace {

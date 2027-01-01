@@ -491,6 +491,7 @@ static void story(const pm2::Pc98GlyphAtlas* glyphs, const std::string& out) {
     const auto is = [&](const std::string& japanese, const std::string& english) {
         const auto got = n3dsStoryFor(japanese, olive, oil);
         expect(got == english, "story: wanted " + english + ", got " + got); };
+    is("\x83\x49\x83\x8a\x83\x75\x82\xcd\x8d\xa1\x93\xfa\x82\xa9\x82\xe7\x81\x43", "Oribu starts work today:");
     // Names made of signs only.
     expect(n3dsStoryFor("\x82\xb5\x82\xa9\x82\xb5\x81\x43\x81\x49\x82\xcc\x8e\x70\x82\xaa\x8c\xa9\x82\xa6\x82\xc8\x82\xa2\x81\x45\x81\x45\x81\x45", "\x81\x49", oil) == "But your daughter is nowhere to be seen...", "a name of one sign");
     expect(n3dsStoryFor("\x82\xb5\x82\xa9\x82\xb5\x81\x43\x81\x45\x82\xcc\x8e\x70\x82\xaa\x8c\xa9\x82\xa6\x82\xc8\x82\xa2\x81\x45\x81\x45\x81\x45", "\x81\x45", oil) == "But your daughter is nowhere to be seen...", "a name of one dot");

@@ -551,7 +551,16 @@ void SDL_RenderPresent(SDL_Renderer*) {
     if (n3dsMenuVisible()) {
         drawMenu(0, 0, 320, 240);
     } else {
-        drawPart(0, 0, kFrameW, kFrameH, 0, 0, 320, 240);
+        if (int x, y, w, h; n3dsScene(x, y, w, h)) {
+            // A lesson or a job: in the small picture the text would lie over it. Its
+            // window is as wide as this screen, so it is shown alone, dot for dot.
+            const float high = h * 320.0F / w, top = 20; // even six lines fit below
+            C2D_DrawRectSolid(0, 0, 0, 320, 240, C2D_Color32(0x1a, 0x0a, 0x10, 255));
+            C2D_DrawRectSolid(0, top - 2, 0, 320, high + 4, C2D_Color32(0xf0, 0xc8, 0x50, 255));
+            drawPart(x, y, w, h, 0, top, 320, high);
+        } else {
+            drawPart(0, 0, kFrameW, kFrameH, 0, 0, 320, 240);
+        }
         const int top = n3dsMenuCovers(160, 230) ? std::min(n3dsOverlayTop(), 220) : n3dsOverlayTop();
         if (top < 240) drawMenu(0, float(top), 320, float(240 - top));
     }
