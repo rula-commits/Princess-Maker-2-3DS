@@ -228,7 +228,7 @@ void Pc98ScriptSession::registerNativesText() {
                 static_cast<std::size_t>(offset), glyphBytes);
             const bool kutohten = talkerPunctuation(glyph);
             writeVariable(state, "FLAG_KUTOHTEN", kutohten ? 1 : 0);
-            const auto ticks = static_cast<std::int32_t>(
+            const auto ticks = instantText_ && currentProgram_ != "OPENING.TXT" ? 0 : static_cast<std::int32_t>(
                 kutohten
                     ? static_cast<std::uint16_t>(waitTicks << 2U)
                     : waitTicks);
@@ -811,7 +811,13 @@ void Pc98ScriptSession::registerNativesText() {
             // MSWWAT reads MUSWRD, which masks an unchanged held button
             // until the shared mouse delay expires.
             const auto buttons = hostInput_.readDelayedMouseButtons();
-            if (!buttons.leftDown && !buttons.rightDown) {
+            // A text that was typed out gave the player time to let go. One that
+            // appears at once must not be dismissed by the press that led to it.
+            const bool samePress = instantText_ && !state.retryingPendingCall;
+            if (samePress)
+                pressBeforeText_ = hostInput_.mouseState().leftDown() ||
+                                   hostInput_.mouseState().rightDown();
+            if (samePress || (!buttons.leftDown && !buttons.rightDown)) {
                 state.yield = true;
                 state.yieldReason = "TXPAUSE user acknowledgement";
                 state.repeatOnYield = true;

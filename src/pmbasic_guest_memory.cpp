@@ -291,12 +291,14 @@ void PmBasicGuestMemory::registerCStringPointers(std::string_view name) {
 bool PmBasicGuestMemory::containsCStringPointer(
     std::string_view name) const {
     try {
-        (void)resolveWord(name);
+        // Most names are no pointer at all: say so without an exception.
         auto key = normalize(name);
         const auto open = key.rfind('[');
         if (open != std::string::npos) key.resize(open);
         const auto found = symbols_.find(key);
-        return found != symbols_.end() && found->second.cStringPointer;
+        if (found == symbols_.end() || !found->second.cStringPointer) return false;
+        (void)resolveWord(name);
+        return true;
     } catch (const std::exception&) {
         return false;
     }

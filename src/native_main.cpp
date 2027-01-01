@@ -24,6 +24,10 @@
 #include "pm2/shell.hpp"
 #include "pm2/ui_layout_registry.hpp"
 #include "pm2/ui_geometry_trace.hpp"
+#ifdef __3DS__
+#include "../platform/n3ds/n3ds_menu.hpp"
+#include "../platform/n3ds/n3ds_frame.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -1934,7 +1938,29 @@ int main(int argc, char** argv) {
                 }
             }
         }
-        if (!render_frame(state, retail ? &retail->screenContext() : nullptr,
+#ifdef __3DS__
+        // Compose a picture only when it differs from the last one.
+        static N3dsFrame lastPicture;
+        const bool simple = retail && !outgoingSetup && !setupPalette;
+        const bool reused = simple && lastPicture.reuse(
+            retail->screenContext(), pm2::scene_for_host_context(state, retail->screenContext()),
+            retail->view(), state.ui_focus_semantic_id, true, frame);
+        if (reused) {
+            inputViewport = {0, 40, 640, 400};
+            error.clear();
+        } else {
+            pm2::HostScreenContext before;
+            pm2::SceneId beforeScene{};
+            const pm2::Image* picture = nullptr;
+            if (!retail) lastPicture.forget();
+            else if (lastPicture.owed(before, beforeScene, picture))
+                host_frame_cache.capture(before, beforeScene, *picture);
+        }
+        if (!reused &&
+#else
+        if (
+#endif
+            !render_frame(state, retail ? &retail->screenContext() : nullptr,
                           retail ? &retail->view() : nullptr, frame, error,
                           glyphs,
                           retail ? &retail->visualCatalog() : nullptr,
@@ -1943,6 +1969,12 @@ int main(int argc, char** argv) {
                           setupPalette ? &*setupPalette : nullptr)) {
             std::cerr<<error<<"\n"; break;
         }
+#ifdef __3DS__
+        if (!reused) {
+            if (simple && error.empty()) lastPicture.keep(retail->view(), frame);
+            else lastPicture.forget();
+        }
+#endif
         if (error != reportedRenderDiagnostic) {
             if (!error.empty()) std::cerr << error << "\n";
             reportedRenderDiagnostic = error;
@@ -1957,6 +1989,9 @@ int main(int argc, char** argv) {
             cursorDrawn = mouseCursor.drawTextWait(
                 frame, palette, xByte, yScanline,
                 retail->sourceTextWaitCursorOn(), inputViewport);
+#ifdef __3DS__
+            lastPicture.drawnOver(inputViewport.y + yScanline, 36);
+#endif
         }
         bool gamepadCursor = false;
 #ifdef PM2X_R36S_PORT
@@ -2003,6 +2038,9 @@ int main(int argc, char** argv) {
             cursorDrawn = mouseCursor.draw(frame, palette, drawPosition.first,
                                            drawPosition.second, inputViewport, sourceFieldCursor) ||
                           cursorDrawn;
+#ifdef __3DS__
+            lastPicture.drawnOver(std::min(drawPosition.second, 480 - 33), 34);
+#endif
         }
 #ifdef PM2X_R36S_PORT
         // A hidden source cursor (palette transitions, text waits, opening,
@@ -2015,6 +2053,15 @@ int main(int argc, char** argv) {
             SDL_ShowCursor(hideSystemCursor ? 0 : 1);
             systemCursorHidden = hideSystemCursor;
         }
+#endif
+#ifdef __3DS__
+        if (retail && n3dsSkipOpening(*retail, host_clock.tick60()))
+            pm2::sync_shell_to_retail(state, retail->view(), retail->screenContext());
+        n3dsAwardsUpdate(retail.get());
+        n3dsShowMenu(retail.get(), state.ui_focus_semantic_id, inputViewport, glyphs);
+#endif
+#ifdef __3DS__
+        n3dsFrameRows(lastPicture.changed().first, lastPicture.changed().second);
 #endif
         if (SDL_UpdateTexture(texture,nullptr,frame.pixels.data(),int(frame.width*4)) != 0) {
             std::cerr << SDL_GetError() << '\n';

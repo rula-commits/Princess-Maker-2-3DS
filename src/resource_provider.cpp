@@ -12,7 +12,11 @@ namespace pm2 {
 
 ResourceProvider ResourceProvider::open(const std::filesystem::path& gameDirectory) {
     ResourceProvider result;
+#ifdef __3DS__
+    result.root_ = gameDirectory; // no links on the SD card to resolve
+#else
     result.root_ = std::filesystem::weakly_canonical(gameDirectory);
+#endif
     if (!std::filesystem::is_directory(result.root_)) {
         throw Error("game path is not a directory: " + gameDirectory.string());
     }

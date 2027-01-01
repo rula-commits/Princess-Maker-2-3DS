@@ -19,3 +19,14 @@
 These libraries are installed separately by the user. Their licenses and copyright notices continue to apply to them. Except for the BSD-licensed 98fmplayer source subset described above, no audio library binaries or source trees, SoundFonts, ROM images, fonts, or game-data archives are bundled.
 
 PC-98 hardware behavior and format research is described in the relevant source comments. These comments preserve provenance of technical observations; they do not assert that the referenced programs are bundled or linked.
+
+## New Nintendo 3DS version (`platform/n3ds`)
+
+- `small_font.bdf`: from the Shinonome fonts, public domain.
+- `kana_font.inc`: kana from the Misaki font (Num Kadoma), which may be used and
+  redistributed freely, modified or not.
+- Built with libctru, citro2d and citro3d (zlib licence) from devkitPro; they are
+  linked into the program and not part of this repository.
+- `story_english.tsv`, `letter_english.tsv`, `menu_english.tsv`: an unofficial fan
+  translation. Rights in the original game and its text stay with their owners, and
+  the MIT licence of this repository does not cover them.

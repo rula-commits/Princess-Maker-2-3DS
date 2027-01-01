@@ -27,7 +27,9 @@ std::uint64_t sourceHostTimerRemaining(const Pc98ScriptSession& session,
 
 PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     PM2GameStateView view;
-    const auto core = session.snapshot();
+    auto core = session.snapshot(session.quickViews());
+    const auto& numbers = session.runtime().numericVariables();
+    const auto& strings = session.runtime().stringVariables();
     const auto& last = session.lastResult();
 
     view.currentProgram = session.currentProgram();
@@ -35,14 +37,14 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     view.totalSteps = session.totalSteps();
     view.stopReason = last.reason;
     view.pendingReason = last.detail;
-    auto selectorX = core.numericVariables.find("WID1X");
-    auto selectorY = core.numericVariables.find("WID1Y");
-    if (selectorX == core.numericVariables.end())
-        selectorX = core.numericVariables.find("PM2_SLCPOS_X");
-    if (selectorY == core.numericVariables.end())
-        selectorY = core.numericVariables.find("PM2_SLCPOS_Y");
-    if (selectorX != core.numericVariables.end() &&
-        selectorY != core.numericVariables.end()) {
+    auto selectorX = numbers.find("WID1X");
+    auto selectorY = numbers.find("WID1Y");
+    if (selectorX == numbers.end())
+        selectorX = numbers.find("PM2_SLCPOS_X");
+    if (selectorY == numbers.end())
+        selectorY = numbers.find("PM2_SLCPOS_Y");
+    if (selectorX != numbers.end() &&
+        selectorY != numbers.end()) {
         view.sourceSelectorOrigin = Pc98Anchor{
             selectorX->second, selectorY->second,
             Pc98CoordinateDomain::Selector};
@@ -88,8 +90,8 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
                 last.nativeCall->name == "WWMUSYA") {
                 if (last.nativeCall->name == "WWMUSYA") {
                     const auto get = [&](const char* key, int fallback) {
-                        const auto it = core.numericVariables.find(key);
-                        return it == core.numericVariables.end() ? fallback : it->second;
+                        const auto it = numbers.find(key);
+                        return it == numbers.end() ? fallback : it->second;
                     };
                     view.sourceSelectorOrigin = Pc98Anchor{get("PM2_MUSHA_SELECTOR_X", 68),
                         get("PM2_MUSHA_SELECTOR_Y", 220), Pc98CoordinateDomain::Selector};
@@ -104,8 +106,8 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
             } else if (last.nativeCall->name == "ITEMSLCT" ||
                        last.nativeCall->name == "ITEMST") {
                 view.pendingItemSelectorType = last.nativeCall->abi.ax;
-                const auto count = core.numericVariables.find("ITEMID_CNT");
-                const int optionCount = count == core.numericVariables.end()
+                const auto count = numbers.find("ITEMID_CNT");
+                const int optionCount = count == numbers.end()
                                             ? 0
                                             : std::clamp(count->second, 0, 256);
                 view.pendingOptionCount = optionCount;
@@ -119,39 +121,39 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
                 view.pendingOptionParameters.reserve(
                     static_cast<std::size_t>(optionCount));
                 for (int index = 0; index < optionCount; ++index) {
-                    const auto name = core.stringVariables.find(
+                    const auto name = strings.find(
                         "ITEMID_TBL1[" + std::to_string(index) + "]");
                     view.pendingOptions.push_back(
-                        name == core.stringVariables.end() ? std::string{} : name->second);
-                    const auto price = core.numericVariables.find(
+                        name == strings.end() ? std::string{} : name->second);
+                    const auto price = numbers.find(
                         "ITEMID_TBL3[" + std::to_string(index) + "]");
                     view.pendingOptionGold.push_back(
-                        price == core.numericVariables.end() ? 0 : price->second);
-                    const auto icon = core.numericVariables.find(
+                        price == numbers.end() ? 0 : price->second);
+                    const auto icon = numbers.find(
                         "ITEMID_TBL2[" + std::to_string(index) + "]");
                     view.pendingOptionIconIds.push_back(
-                        icon == core.numericVariables.end() ? 0 : icon->second);
-                    const auto extra = core.stringVariables.find(
+                        icon == numbers.end() ? 0 : icon->second);
+                    const auto extra = strings.find(
                         "ITEMID_TBL4[" + std::to_string(index) + "]");
                     view.pendingOptionExtra.push_back(
-                        extra == core.stringVariables.end() ? std::string{}
+                        extra == strings.end() ? std::string{}
                                                             : extra->second);
                     std::array<Pc98ItemParameterPresentation, 2> parameters{};
-                    const auto firstLabel = core.stringVariables.find(
+                    const auto firstLabel = strings.find(
                         "ITEMID_TBL4[" + std::to_string(index) + "]");
-                    if (firstLabel != core.stringVariables.end())
+                    if (firstLabel != strings.end())
                         parameters[0].label = firstLabel->second;
-                    const auto firstValue = core.numericVariables.find(
+                    const auto firstValue = numbers.find(
                         "ITEMID_TBL5[" + std::to_string(index) + "]");
-                    if (firstValue != core.numericVariables.end())
+                    if (firstValue != numbers.end())
                         parameters[0].value = firstValue->second;
-                    const auto secondLabel = core.stringVariables.find(
+                    const auto secondLabel = strings.find(
                         "ITEMID_TBL6[" + std::to_string(index) + "]");
-                    if (secondLabel != core.stringVariables.end())
+                    if (secondLabel != strings.end())
                         parameters[1].label = secondLabel->second;
-                    const auto secondValue = core.numericVariables.find(
+                    const auto secondValue = numbers.find(
                         "ITEMID_TBL7[" + std::to_string(index) + "]");
-                    if (secondValue != core.numericVariables.end())
+                    if (secondValue != numbers.end())
                         parameters[1].value = secondValue->second;
                     view.pendingOptionParameters.push_back(
                         std::move(parameters));
@@ -198,8 +200,8 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
             view.pendingWaitTicks = sourceHostTimerRemaining(session, view);
         } else if (last.nativeCall->name == "WAIT2") {
             view.pendingHostWait = PendingHostWaitKind::Timer2;
-            const auto it = core.numericVariables.find("PM2_TIMER2_REMAINING");
-            if (it != core.numericVariables.end() && it->second > 0) {
+            const auto it = numbers.find("PM2_TIMER2_REMAINING");
+            if (it != numbers.end() && it->second > 0) {
                 view.pendingWaitTicks = static_cast<std::uint64_t>(it->second);
             }
         } else if ((last.nativeCall->name == "MUSIC" &&
@@ -207,8 +209,8 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
                    (last.nativeCall->name == "WWANIME" &&
                     last.detail == "WWANIME Timer7 wait")) {
             view.pendingHostWait = PendingHostWaitKind::Timer7;
-            const auto it = core.numericVariables.find("PM2_TIMER7_REMAINING");
-            if (it != core.numericVariables.end() && it->second > 0) {
+            const auto it = numbers.find("PM2_TIMER7_REMAINING");
+            if (it != numbers.end() && it->second > 0) {
                 view.pendingWaitTicks = static_cast<std::uint64_t>(it->second);
             }
         } else if (last.nativeCall->name == "WAITU" ||
@@ -231,13 +233,13 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     }
 
     if (view.pendingInput == PendingInputKind::NewGameSetup) {
-        const auto numeric = [&core](const char* name) {
-            const auto it = core.numericVariables.find(name);
-            return it == core.numericVariables.end() ? 0 : it->second;
+        const auto numeric = [&numbers](const char* name) {
+            const auto it = numbers.find(name);
+            return it == numbers.end() ? 0 : it->second;
         };
-        const auto string = [&core](const char* name) {
-            const auto it = core.stringVariables.find(name);
-            return it == core.stringVariables.end() ? std::string{} : it->second;
+        const auto string = [&strings](const char* name) {
+            const auto it = strings.find(name);
+            return it == strings.end() ? std::string{} : it->second;
         };
         const int stage = numeric("PM2_NAMEIN_STAGE");
         if (stage >= static_cast<int>(NewGameSetupStage::FamilyName) &&
@@ -301,20 +303,20 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     view.runaway = core.runaway;
     view.romance = core.romance;
     const auto profileNumber = [&](std::string_view name) -> int {
-        auto it = core.numericVariables.find(std::string(name));
-        return it == core.numericVariables.end() ? 0 : it->second;
+        auto it = numbers.find(std::string(name));
+        return it == numbers.end() ? 0 : it->second;
     };
     view.profileEquipmentIcon = profileNumber("EQUIP_ICON");
     view.profileWeaponIcon = profileNumber("ARMS_ICON");
-    if (auto it = core.numericVariables.find("ROOM_PIC");
-        it != core.numericVariables.end() && it->second >= 0 &&
+    if (auto it = numbers.find("ROOM_PIC");
+        it != numbers.end() && it->second >= 0 &&
         it->second < 6)
         view.roomPictureIndex = it->second;
-    if (auto it = core.numericVariables.find("P_SYUGOSEI");
-        it != core.numericVariables.end())
+    if (auto it = numbers.find("P_SYUGOSEI");
+        it != numbers.end())
         view.profileGuardianStar = it->second;
-    if (auto it = core.stringVariables.find("S_HEALTH_CARE");
-        it != core.stringVariables.end())
+    if (auto it = strings.find("S_HEALTH_CARE");
+        it != strings.end())
         view.profileHealthText = it->second;
     view.scheduleSections = core.scheduleSections;
     view.scheduleWorks = core.scheduleWorks;
@@ -329,13 +331,13 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     const char* selectionName =
         (view.pendingNative == "ITEMSLCT" || view.pendingNative == "ITEMST")
             ? "ISITM" : "ISLCT";
-    if (const auto it = core.numericVariables.find(selectionName);
-        it != core.numericVariables.end()) {
+    if (const auto it = numbers.find(selectionName);
+        it != numbers.end()) {
         view.pendingSelection = it->second;
     }
     view.backgroundResource = core.background.resource;
     view.faceResource = core.face.resource;
-    view.background = core.background;
+    view.background = std::move(core.background);
     view.video = core.video;
     view.face = core.face;
     view.girl = core.girl;
@@ -349,13 +351,13 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
     view.tournamentElementAttributes = core.tournamentElementAttributes;
     view.tournamentSourceRasterized = core.tournamentSourceRasterized;
     view.palette = core.palette;
-    const auto displayMode = core.numericVariables.find("PM2_P98F_DISPLAY_MODE");
-    if (displayMode != core.numericVariables.end())
+    const auto displayMode = numbers.find("PM2_P98F_DISPLAY_MODE");
+    if (displayMode != numbers.end())
         view.pc98DisplayMode = displayMode->second;
     view.musha = make_musha_presentation_state(session.mushaRuntime());
-    const auto numeric = [&core](const char* name) {
-        const auto it = core.numericVariables.find(name);
-        return it == core.numericVariables.end() ? 0 : it->second;
+    const auto numeric = [&numbers](const char* name) {
+        const auto it = numbers.find(name);
+        return it == numbers.end() ? 0 : it->second;
     };
     view.sourceSelectorTextRasterized =
         numeric("PM2_SLCT_TEXT_RASTERIZED") != 0;
@@ -375,8 +377,8 @@ PM2GameStateView make_game_state_view(const Pc98ScriptSession& session) {
         view.pendingHostWait == PendingHostWaitKind::UserAck &&
         numeric("PM2_MSWWAT_DISK_ERROR_PENDING") != 0;
     const auto diskErrorFilename =
-        core.stringVariables.find("PM2_DSKWID_ERR_FILENAME");
-    if (diskErrorFilename != core.stringVariables.end())
+        strings.find("PM2_DSKWID_ERR_FILENAME");
+    if (diskErrorFilename != strings.end())
         view.sourceDiskErrorFilename = diskErrorFilename->second;
     view.graph = core.graph;
     view.command = core.command;

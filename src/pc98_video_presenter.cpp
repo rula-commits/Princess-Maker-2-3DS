@@ -2,6 +2,8 @@
 
 #include "pm2/display_palette.hpp"
 
+#include <array>
+#include <cstring>
 #include <algorithm>
 #include <cstddef>
 #include <vector>
@@ -40,14 +42,17 @@ bool Pc98VideoPresenter::renderSourcePage(
     output.width = kWidth;
     output.height = kHeight;
     output.pixels.resize(kPixelCount * 4U);
-    for (std::size_t pixel = 0; pixel < kPixelCount; ++pixel) {
+    // Sixteen lookups per page instead of one per pixel.
+    std::array<std::array<std::uint8_t, 4>, 16> colors{};
+    for (std::size_t index = 0; index < colors.size(); ++index) {
         const auto color = resolve_source_color(
-            palette, page.indexedPixels[pixel]);
-        const auto offset = pixel * 4U;
-        output.pixels[offset] = color.r;
-        output.pixels[offset + 1U] = color.g;
-        output.pixels[offset + 2U] = color.b;
-        output.pixels[offset + 3U] = page.alpha[pixel];
+            palette, static_cast<std::uint8_t>(index));
+        colors[index] = {color.r, color.g, color.b, 0U};
+    }
+    auto* out = output.pixels.data();
+    for (std::size_t pixel = 0; pixel < kPixelCount; ++pixel, out += 4) {
+        std::memcpy(out, colors[page.indexedPixels[pixel]].data(), 4U);
+        out[3] = page.alpha[pixel];
     }
     return true;
 }

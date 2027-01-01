@@ -297,6 +297,25 @@ void opna_ssg_generate_raw(struct opna_ssg *ssg, int16_t *buf, int samples) {
   }
 }
 
+// PM2X: same sums as opna_ssg_sinc_calc_c for one channel.
+static int32_t ssg_sinc_plane(const int16_t *in, const int16_t *table) {
+  int32_t sum = 0;
+#if defined(__ARM_FEATURE_SIMD32)
+  for (int j = 0; j < OPNA_SSG_SINCTABLELEN; j += 4) {
+    uint32_t a, b, c, d;
+    memcpy(&a, in + j, 4);
+    memcpy(&b, table + j, 4);
+    memcpy(&c, in + j + 2, 4);
+    memcpy(&d, table + j + 2, 4);
+    __asm__("smlad %0, %1, %2, %0" : "+r"(sum) : "r"(a), "r"(b));
+    __asm__("smlad %0, %1, %2, %0" : "+r"(sum) : "r"(c), "r"(d));
+  }
+#else
+  for (int j = 0; j < OPNA_SSG_SINCTABLELEN; j++) sum += in[j] * table[j];
+#endif
+  return sum;
+}
+
 #define BUFINDEX(n) ((((resampler->index)>>1)+n)&(OPNA_SSG_SINCTABLELEN-1))
 
 void opna_ssg_mix_55466(
@@ -327,20 +346,33 @@ void opna_ssg_mix_55466(
       int16_t ssgbuf[20];
       opna_ssg_generate_raw(ssg, ssgbuf, ssg_samples);
       for (int j = 0; j < ssg_samples; j++) {
-        resampler->buf[BUFINDEX(j)*4+0] = ssgbuf[j*4+0];
-        resampler->buf[BUFINDEX(j)*4+1] = ssgbuf[j*4+1];
-        resampler->buf[BUFINDEX(j)*4+2] = ssgbuf[j*4+2];
+        const unsigned at = BUFINDEX(j);
+        for (int ch = 0; ch < 3; ch++) {
+          const int16_t value = ssgbuf[j*4+ch];
+          if (ssg->ymf288) {
+            resampler->buf[at*4+ch] = value;
+          } else {
+            resampler->plane[ch][at] = value;
+            resampler->plane[ch][at + OPNA_SSG_SINCTABLELEN] = value;
+            if (value) resampler->quiet[ch] = 0;
+            else if (resampler->quiet[ch] < OPNA_SSG_SINCTABLELEN) resampler->quiet[ch]++;
+          }
+        }
       }
       resampler->index += 9;
     }
     int32_t sample = 0;
     resampler->index &= (1u<<(OPNA_SSG_SINCTABLEBIT+1))-1;
-    memcpy(resampler->buf + OPNA_SSG_SINCTABLELEN*4, resampler->buf, OPNA_SSG_SINCTABLELEN*4*sizeof(*resampler->buf));
     int32_t outbuf[3];
     if (!ssg->ymf288) {
       // OPNA analog: bandlimited sinc resample
-      opna_ssg_sinc_calc_func(resampler->index, resampler->buf, outbuf);
+      const int16_t *table = opna_ssg_sinctable + ((resampler->index & 1) ? 0 : OPNA_SSG_SINCTABLELEN);
       for (int ch = 0; ch < 3; ch++) {
+        if (resampler->quiet[ch] >= OPNA_SSG_SINCTABLELEN) {
+          outbuf[ch] = 0;
+          continue;
+        }
+        outbuf[ch] = ssg_sinc_plane(resampler->plane[ch] + (resampler->index >> 1), table);
         outbuf[ch] >>= 16;
         outbuf[ch] *= 13000;
         outbuf[ch] >>= 16;

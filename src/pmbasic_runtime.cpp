@@ -454,6 +454,10 @@ PmBasicRuntime::PmBasicRuntime(NativeApi* nativeApi) : nativeApi_(nativeApi) {
 
 std::int32_t PmBasicRuntime::variable(const std::string& name) const {
     const auto key = normalize(name);
+    if (platform_ == ScriptPlatform::Pc98Japanese) {
+        if (const auto address = guestMemory_.plainWord(key))
+            return signedGuestWord(guestMemory_.read16(address));
+    }
     if (platform_ == ScriptPlatform::Pc98Japanese &&
         guestMemory_.containsSymbol(key)) {
         try {

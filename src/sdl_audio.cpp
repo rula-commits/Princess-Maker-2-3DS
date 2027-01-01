@@ -19,6 +19,10 @@
 #include <utility>
 #include <chrono>
 
+#ifdef __3DS__
+void* n3dsStartAudioThread(void (*entry)(void*), void* argument);
+void n3dsJoinAudioThread(void* thread);
+#endif
 
 namespace pm2 {
 
@@ -138,7 +142,14 @@ bool SdlAudioService::initialize() {
     renderedFrames_ = 0;
     stopProducer_ = false;
     try {
+#ifdef __3DS__
+        producer_ = n3dsStartAudioThread([](void* self) {
+            static_cast<SdlAudioService*>(self)->producerLoop();
+        }, this);
+        if (!producer_) throw std::runtime_error("no thread");
+#else
         producer_ = std::thread(&SdlAudioService::producerLoop, this);
+#endif
     } catch (const std::exception& e) {
         lastError_ = std::string("audio producer startup failed: ") + e.what();
         SDL_CloseAudioDevice(device_);
@@ -154,7 +165,12 @@ bool SdlAudioService::initialize() {
 
 void SdlAudioService::shutdown() {
     stopProducer_ = true;
+#ifdef __3DS__
+    if (producer_) n3dsJoinAudioThread(producer_);
+    producer_ = nullptr;
+#else
     if (producer_.joinable()) producer_.join();
+#endif
     std::lock_guard lock(mutex_);
     // Stop the active transport before destroying the synthesizers.
     if (device_ != 0U) SDL_PauseAudioDevice(device_, 1);

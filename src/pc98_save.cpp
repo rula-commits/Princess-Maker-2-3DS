@@ -514,7 +514,24 @@ void Pc98SaveFile::write(const std::filesystem::path& path, const Pc98SaveData& 
         stream.close();
         if (!stream)
             throw Error("classic PM2 save write failed: " + path.string());
+#ifdef __3DS__
+        // The SD card service refuses to rename onto an existing file. Keep
+        // the previous slot as .BAK, and put it back if the swap fails.
+        auto backup = path;
+        backup += ".BAK";
+        std::error_code ignoredBackup;
+        std::filesystem::remove(backup, ignoredBackup);
+        const bool hadPrevious = std::filesystem::exists(path);
+        if (hadPrevious) std::filesystem::rename(path, backup);
+        std::error_code swapError;
+        std::filesystem::rename(stagedFile, path, swapError);
+        if (swapError) {
+            if (hadPrevious) std::filesystem::rename(backup, path, ignoredBackup);
+            throw std::filesystem::filesystem_error("save swap", stagedFile, path, swapError);
+        }
+#else
         std::filesystem::rename(stagedFile, path);
+#endif
     } catch (...) {
         std::error_code ignored;
         std::filesystem::remove(stagedFile, ignored);

@@ -4,6 +4,12 @@ Experimental C++20 reconstruction of the 1993 Japanese PC-9801 game engine, base
 
 This is an unofficial engine reconstruction. It is not a standalone copy of the game. The original Japanese PC-98 retail data and compatible bitmap font must be supplied by the user. This edition is not endorsed by the original rights holders.
 
+## New Nintendo 3DS
+
+This fork adds an unofficial New Nintendo 3DS version with touch menus, achievements
+and English text on the bottom screen. See [platform/n3ds/README.md](platform/n3ds/README.md).
+You need your own copy of the Japanese PC-98 game; no game data is included.
+
 ## Features and status
 
 - Native PM-BASIC interpreter, archive and image readers, indexed 16-color graphics, PC-98 VRAM/page and palette behavior.

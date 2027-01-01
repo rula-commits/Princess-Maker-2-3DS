@@ -780,6 +780,8 @@ void Pc98ScriptSession::registerNativesEditor() {
                     writeVariable(state, endingPageValidKey(page + 5), 1);
                     writeStringVariable(state,
                         "PM2_ENDING_STAFF_PAGE_" + std::to_string(page), {});
+                    writeStringVariable(state, // for a host that shows a translation
+                        "PM2_ENDING_STAFF_TEXT_" + std::to_string(page), readEndingEditorText());
                     writeVariable(state, "PM2_ENDING_STAFF_RASTER_COUNT",
                                   readVariable(state, "PM2_ENDING_STAFF_RASTER_COUNT") + 1);
                     state.bx = 0;
@@ -850,6 +852,7 @@ void Pc98ScriptSession::registerNativesEditor() {
                                  : "PM2_ENDING_STAFF_PAGE_" +
                                        std::to_string(staffPage), {});
                     if (existing == 0) {
+                        if (!textPage) writeVariable(state, "PM2_ENDING_STAFF_SHOWN", staffPage);
                         writeVariable(state, "PM2_ENDING_ANIM_SELECTOR", command);
                         writeVariable(state, "PM2_ENDING_ANIM_FRAME", 0);
                         writeVariable(state, "PM2_ENDING_SCROLL_CHANGED_PIXELS", 0);
@@ -1480,7 +1483,7 @@ void Pc98ScriptSession::registerNativesEditor() {
                                 std::to_string(command));
                 }
                 auto diskBank=[&](int bank){selectedPatternBank_=bank;video_.legacyWritePage().selectedBank=bank;writeVariable(state,"PM2_PTBK_BANK",bank);};
-                auto drawDisk=[&](int op,int slot=0){drawDiskSourceCommand(video_.legacyWritePage(),snapshot().disk,op,slot,pc98GlyphAtlas_.get(),pc98VisualCatalog_.get());};
+                auto drawDisk=[&](int op,int slot=0){drawDiskSourceCommand(video_.legacyWritePage(),snapshot(true).disk,op,slot,pc98GlyphAtlas_.get(),pc98VisualCatalog_.get());};
                 switch (command) {
                 case 1: // DSKTOOL_ALLINIT
                     // The child image load already initializes the shared
@@ -1770,7 +1773,7 @@ void Pc98ScriptSession::updateDiskCursor(PmBasicAbiState& state,int selection) {
         const auto pos=side?Pc98SaveLoadLayout::sideCursorOrigin(selection):Pc98SaveLoadLayout::slotCursorOrigin(selection);
         clearPattern(state);int record=-1;
         if(!captureWindowBankRect(state,1,pos.xBytes-1,pos.yScanline,side?16:44,30,record)){bank(0);throw Error("WIDDATSL CURSOLE_BACK failed");}
-        drawDiskSourceCommand(video_.legacyWritePage(),snapshot().disk,7,selection,pc98GlyphAtlas_.get(),pc98VisualCatalog_.get());
+        drawDiskSourceCommand(video_.legacyWritePage(),snapshot(true).disk,7,selection,pc98GlyphAtlas_.get(),pc98VisualCatalog_.get());
     }
     bank(0);writeVariable(state,"PM2_DISK_CURSOR_SELECTION",selection);
 }

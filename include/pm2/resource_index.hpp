@@ -31,7 +31,13 @@ public:
 
 private:
     std::vector<ResourceIndexRecord> records_;
+#ifdef __3DS__
+    // There is no floppy drive: never ask for a user disk, even when the files
+    // were copied from the original floppies and LIBINDEX.DIR has no $FS line.
+    bool floppySkip_{true};
+#else
     bool floppySkip_{};
+#endif
     bool librarySkip_{};
 };
 

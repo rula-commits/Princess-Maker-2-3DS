@@ -166,6 +166,14 @@ public:
     void clearLoadLocalSymbols() noexcept;
     void registerCStringBuffer(PmGuestAddress address, std::uint16_t capacity);
     void registerCStringPointers(std::string_view name);
+    // The address of a plain global by its upper-case name, in one look-up; 0
+    // when resolveWord() and containsSymbol() have to decide.
+    PmGuestAddress plainWord(const std::string& key) const {
+        if (key.empty() || key.back() == ']') return 0;
+        const auto found = symbols_.find(key);
+        return found != symbols_.end() && found->second.lifetime == PmGuestLifetime::Global &&
+            found->second.count > 0 ? found->second.address : PmGuestAddress{0};
+    }
     bool containsCStringPointer(std::string_view name) const;
     std::string readCStringPointer(std::string_view name) const;
     void writeCStringPointer(std::string_view name, std::string_view value);

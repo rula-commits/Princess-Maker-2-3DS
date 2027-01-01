@@ -160,6 +160,11 @@ if(BUILD_TESTING)
     target_link_libraries(${test} PRIVATE pm2_retail_core)
     add_test(NAME ${test} COMMAND ${test})
   endforeach()
+  add_executable(n3ds_menu tests/n3ds_menu.cpp platform/n3ds/n3ds_menu.cpp
+    platform/n3ds/n3ds_awards.cpp platform/n3ds/n3ds_frame.cpp
+    platform/n3ds/n3ds_files.cpp)
+  target_link_libraries(n3ds_menu PRIVATE pm2_retail_core)
+  add_test(NAME n3ds_menu COMMAND n3ds_menu)
   add_test(NAME native_self_test COMMAND pm2x --self-test)
   add_test(NAME sdl_self_test COMMAND pm2x --sdl-self-test)
   set_tests_properties(sdl_self_test PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")

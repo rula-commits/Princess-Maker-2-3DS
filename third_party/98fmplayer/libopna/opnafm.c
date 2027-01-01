@@ -150,6 +150,14 @@ static void opna_fm_chan_phase_se(struct opna_fm_channel *chan, struct opna_fm *
 
 struct opna_fm_frame opna_fm_chanout(struct opna_fm_channel *chan,
   bool hires_sin, bool hires_env) {
+  // PM2X: at this attenuation every operator rounds to zero, so a channel
+  // whose feedback and memory are also clear stays exactly silent.
+  if (!hires_env && !chan->fbmem && !chan->alg_mem) {
+    bool silent = true;
+    for (int i = 0; i < 4 && silent; i++)
+      silent = chan->slot[i].env >= (13 << EXPTABLEBIT >> 2) && !chan->slot[i].prevout;
+    if (silent) return (struct opna_fm_frame){{0, 0}};
+  }
   int16_t slot0 = chan->slot[0].prevout;
   int16_t slot1 = chan->slot[1].prevout;
   int16_t slot2 = chan->slot[2].prevout;

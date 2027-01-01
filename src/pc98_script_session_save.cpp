@@ -292,6 +292,11 @@ Pc98ScriptSession::existingClassicSlotPath(std::int32_t slot) const {
         return true;
     };
     if (isSlotFile(expected)) return expected;
+#ifdef __3DS__
+    // The SD card ignores case already. Listing a folder with the whole game in
+    // it, once for each of ten slots, takes more than a second.
+    return std::nullopt;
+#endif
 
     const auto directory = classicSaveDirectory_.empty()
         ? std::filesystem::path(".") : classicSaveDirectory_;

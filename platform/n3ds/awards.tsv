@@ -1,0 +1,190 @@
+# Achievements: id<TAB>group<TAB>name<TAB>goal<TAB>rule. make_awards.py turns this into code.
+# Keep ids forever: they are what awards.txt on the SD card stores.
+# Rules: career N, wedding N, perfect JOB, win CONTEST, or VARIABLE>=N (all parts of "A&B" must hold).
+career01	Endings	Queen	Ending: she becomes the Queen	career 1
+career02	Endings	Prime Minister	Ending: she becomes the Prime Minister	career 2
+career03	Endings	Archbishop	Ending: she becomes the Archbishop	career 3
+career04	Endings	Minister	Ending: she becomes a Minister	career 4
+career05	Endings	Doctor of Science	Ending: she becomes a Doctor of Science	career 5
+career06	Endings	Nun	Ending: she becomes a Nun	career 6
+career07	Endings	Judge	Ending: she becomes a Judge	career 7
+career08	Endings	Scholar	Ending: she becomes a Scholar	career 8
+career09	Endings	Nursery Teacher	Ending: she becomes a Nursery Teacher	career 9
+career10	Endings	Innkeeper	Ending: she becomes an Innkeeper	career 10
+career11	Endings	Farmer	Ending: she becomes a Farmer	career 11
+career12	Endings	Church Worker	Ending: she becomes a Church Worker	career 12
+career13	Endings	Chef	Ending: she becomes a Chef	career 13
+career14	Endings	Woodcutter	Ending: she becomes a Woodcutter	career 14
+career15	Endings	Hairdresser	Ending: she becomes a Hairdresser	career 15
+career16	Endings	Plasterer	Ending: she becomes a Plasterer	career 16
+career17	Endings	Hunter	Ending: she becomes a Hunter	career 17
+career18	Endings	Gravekeeper	Ending: she becomes a Gravekeeper	career 18
+career19	Endings	Tutor	Ending: she becomes a Tutor	career 19
+career20	Endings	Bar Owner	Ending: she becomes a Bar Owner	career 20
+career23	Endings	Lady-in-Waiting	Ending: she becomes a Lady-in-Waiting	career 23
+career24	Endings	Part-Time Babysitter	Ending: she becomes a Part-Time Babysitter	career 24
+career25	Endings	Part-Time Innkeeper	Ending: she becomes a Part-Time Innkeeper	career 25
+career26	Endings	Part-Time Farmhand	Ending: she becomes a Part-Time Farmhand	career 26
+career27	Endings	Part-Time Church Helper	Ending: she becomes a Part-Time Church Helper	career 27
+career28	Endings	Part-Time Cook	Ending: she becomes a Part-Time Cook	career 28
+career29	Endings	Part-Time Woodcutter	Ending: she becomes a Part-Time Woodcutter	career 29
+career30	Endings	Part-Time Hairdresser	Ending: she becomes a Part-Time Hairdresser	career 30
+career31	Endings	Part-Time Plasterer	Ending: she becomes a Part-Time Plasterer	career 31
+career32	Endings	Part-Time Hunter	Ending: she becomes a Part-Time Hunter	career 32
+career33	Endings	Part-Time Gravekeeper	Ending: she becomes a Part-Time Gravekeeper	career 33
+career34	Endings	Part-Time Tutor	Ending: she becomes a Part-Time Tutor	career 34
+career35	Endings	Part-Time Barmaid	Ending: she becomes a Part-Time Barmaid	career 35
+career38	Endings	Helping at Home	Ending: she stays and helps at home	career 38
+career39	Endings	Hero of the Sword	Ending: she becomes a Hero of the Sword	career 39
+career40	Endings	General	Ending: she becomes a General	career 40
+career41	Endings	Captain of the Guard	Ending: she becomes the Captain of the Guard	career 41
+career42	Endings	Martial Arts Master	Ending: she becomes a Martial Arts Master	career 42
+career43	Endings	Knight	Ending: she becomes a Knight	career 43
+career44	Endings	Soldier	Ending: she becomes a Soldier	career 44
+career45	Endings	Bounty Hunter	Ending: she becomes a Bounty Hunter	career 45
+career46	Endings	Mercenary	Ending: she becomes a Mercenary	career 46
+career47	Endings	Hero of Magic	Ending: she becomes a Hero of Magic	career 47
+career48	Endings	Court Wizard	Ending: she becomes the Court Wizard	career 48
+career49	Endings	Teacher of Magic	Ending: she becomes a Teacher of Magic	career 49
+career50	Endings	Sorceress	Ending: she becomes a Sorceress	career 50
+career51	Endings	Wizard	Ending: she becomes a Wizard	career 51
+career52	Endings	Fortune Teller	Ending: she becomes a Fortune Teller	career 52
+career53	Endings	Stage Magician	Ending: she becomes a Stage Magician	career 53
+career54	Endings	Street Performer	Ending: she becomes a Street Performer	career 54
+career56	Endings	Royal Consort	Ending: she becomes the Royal Consort	career 56
+career57	Endings	Countess	Ending: she becomes a Countess	career 57
+career58	Endings	Rich Man's Wife	Ending: she becomes a Rich Man's Wife	career 58
+career59	Endings	Merchant's Wife	Ending: she becomes a Merchant's Wife	career 59
+career60	Endings	Farmer's Wife	Ending: she becomes a Farmer's Wife	career 60
+career62	Endings	Home Again	Ending: her marriage ends and she returns	career 62
+career63	Endings	Bride in Training	Ending: she prepares to marry	career 63
+career64	Endings	Court Jester	Ending: she becomes the Court Jester	career 64
+career65	Endings	Writer	Ending: she becomes a Writer	career 65
+career66	Endings	Painter	Ending: she becomes a Painter	career 66
+career67	Endings	Dancer	Ending: she becomes a Dancer	career 67
+career69	Endings	Underworld Boss	Ending: she becomes the Underworld Boss	career 69
+career70	Endings	Thug	Ending: she becomes a Thug	career 70
+career72	Endings	Swindler	Ending: she becomes a Swindler	career 72
+career74	Endings	Demon King	Ending: she becomes the Demon King	career 74
+wedding1	Endings	Happily Ever After	Ending: she marries the Prince	wedding 1
+wedding4	Endings	Darkness Falls in Love	Ending: she marries the Demon King	wedding 4
+wedding5	Endings	Wings and a Ring	Ending: she marries the Young Dragon	wedding 5
+perfect00	Jobs and lessons	Spotless	Housework job: finish with no failed days	perfect 0
+perfect01	Jobs and lessons	Lullaby Expert	Babysitting job: finish with no failed days	perfect 1
+perfect02	Jobs and lessons	Full House	Inn job: finish with no failed days	perfect 2
+perfect03	Jobs and lessons	Green Thumb	Farm job: finish with no failed days	perfect 3
+perfect04	Jobs and lessons	Candle Keeper	Church job: finish with no failed days	perfect 4
+perfect05	Jobs and lessons	Nothing Burned	Restaurant job: finish with no failed days	perfect 5
+perfect06	Jobs and lessons	Timber!	Woodcutter job: finish with no failed days	perfect 6
+perfect07	Jobs and lessons	Not a Hair Wrong	Salon job: finish with no failed days	perfect 7
+perfect08	Jobs and lessons	Straight Walls	Plastering job: finish with no failed days	perfect 8
+perfect09	Jobs and lessons	Never Missed	Hunter job: finish with no failed days	perfect 9
+perfect10	Jobs and lessons	Quiet Nights	Graveyard job: finish with no failed days	perfect 10
+perfect11	Jobs and lessons	Top Marks	Tutor job: finish with no failed days	perfect 11
+perfect12	Jobs and lessons	On the House	Bar job: finish with no failed days	perfect 12
+lesson01	Jobs and lessons	Curious Mind	Take Science lessons 10 times	RUN_KITAERU[1]>=10
+lesson02	Jobs and lessons	Well Versed	Take Poetry lessons 10 times	RUN_KITAERU[2]>=10
+lesson03	Jobs and lessons	Questions of Faith	Take Theology lessons 10 times	RUN_KITAERU[3]>=10
+lesson04	Jobs and lessons	Map and Compass	Take Strategy lessons 10 times	RUN_KITAERU[4]>=10
+lesson05	Jobs and lessons	En Garde	Take Fencing lessons 10 times	RUN_KITAERU[5]>=10
+lesson06	Jobs and lessons	Bare Hands	Take Combat lessons 10 times	RUN_KITAERU[6]>=10
+lesson07	Jobs and lessons	First Sparks	Take Magic lessons 10 times	RUN_KITAERU[7]>=10
+lesson08	Jobs and lessons	Perfect Curtsy	Take Protocol lessons 10 times	RUN_KITAERU[8]>=10
+lesson09	Jobs and lessons	Full of Color	Take Painting lessons 10 times	RUN_KITAERU[9]>=10
+lesson10	Jobs and lessons	Light Feet	Take Dance lessons 10 times	RUN_KITAERU[10]>=10
+winbattle	Festivals	Champion	Win the Combat Tournament	win BATTLE
+winart	Festivals	Best in Show	Win the Art Festival	win ART
+windance	Festivals	Belle of the Ball	Win the Dance Party	win DANCE
+wincook	Festivals	Golden Ladle	Win the Cooking Contest	win COOK
+festival1	Festivals	Festival Goer	Visit the Harvest Festival	RUN_SYUKAKUSAI[0]>=1
+festivalall	Festivals	Tries Everything	Enter all four contests in one game	RUN_SYUKAKUSAI[1]>=1&RUN_SYUKAKUSAI[2]>=1&RUN_SYUKAKUSAI[3]>=1&RUN_SYUKAKUSAI[4]>=1
+age10	Growing up	A Gift from the Stars	Begin raising your daughter	P_NENREI>=10
+age11	Growing up	One Year On	Your daughter turns 11	P_NENREI>=11
+age12	Growing up	Twelve Candles	Your daughter turns 12	P_NENREI>=12
+age13	Growing up	A Teenager Already	Your daughter turns 13	P_NENREI>=13
+age14	Growing up	Fourteen Springs	Your daughter turns 14	P_NENREI>=14
+age15	Growing up	Taller Every Day	Your daughter turns 15	P_NENREI>=15
+age16	Growing up	Sweet Sixteen	Your daughter turns 16	P_NENREI>=16
+age17	Growing up	Almost Grown	Your daughter turns 17	P_NENREI>=17
+age18	Growing up	Thank You, Father	Raise her to 18 and see any ending	career 0
+stattairyoku	Growing up	Tireless	Raise Constitution to 500	B_TAIRYOKU>=500
+statkinryoku	Growing up	Strong as an Ox	Raise Strength to 500	B_KINRYOKU>=500
+statchinoh	Growing up	Brilliant	Raise Intelligence to 500	B_CHINOH>=500
+statkihin	Growing up	Truly Elegant	Raise Refinement to 500	B_KIHIN>=500
+statmorals	Growing up	Heart of Gold	Raise Morals to 500	B_MORALS>=500
+statshinkoh	Growing up	Devout	Raise Faith to 500	B_SHINKOH>=500
+statkanjusei	Growing up	Artistic Soul	Raise Sensitivity to 500	B_KANJUSEI>=500
+skillsentoh	Growing up	Sword Arm	Raise Combat Skill to 100	V_SENTOH>=100
+skillkougeki	Growing up	Hits Hard	Raise Attack to 100	V_KOUGEKI>=100
+skillbougyo	Growing up	Untouchable	Raise Defense to 100	V_BOUGYO>=100
+skillmahogijutsu	Growing up	Spellbinder	Raise Magic Skill to 100	V_MAHOGIJUTSU>=100
+skillmaryoku	Growing up	Raw Power	Raise Magic Attack to 100	V_MARYOKU>=100
+skillkohmaryoku	Growing up	Spell Breaker	Raise Magic Defense to 100	V_KOHMARYOKU>=100
+skillreigi	Growing up	Best Behavior	Raise Etiquette to 100	V_REIGI>=100
+skillgeijyutsu	Growing up	Master Artist	Raise Art to 100	V_GEIJYUTSU>=100
+skillwajyutu	Growing up	Silver Tongue	Raise Conversation to 100	V_WAJYUTU>=100
+skillryouri	Growing up	Master Chef	Raise Cooking to 100	V_RYOURI>=100
+skillsoujisentaku	Growing up	Not a Speck	Raise Cleaning and Laundry to 100	V_SOUJISENTAKU>=100
+skillkidate	Growing up	Sweet Nature	Raise Temperament to 100	V_KIDATE>=100
+repsenshi200	Reputation	Known Fighter	Reach 200 Fighter Reputation	H_SENSHI>=200
+repsenshi300	Reputation	Feared Fighter	Reach 300 Fighter Reputation	H_SENSHI>=300
+repsenshi400	Reputation	Famous Fighter	Reach 400 Fighter Reputation	H_SENSHI>=400
+repsenshi500	Reputation	Living Legend	Reach 500 Fighter Reputation	H_SENSHI>=500
+repmaho200	Reputation	Known Mage	Reach 200 Magic Reputation	H_MAHO>=200
+repmaho300	Reputation	Respected Mage	Reach 300 Magic Reputation	H_MAHO>=300
+repmaho400	Reputation	Famous Mage	Reach 400 Magic Reputation	H_MAHO>=400
+repmaho500	Reputation	Archmage	Reach 500 Magic Reputation	H_MAHO>=500
+repsyakoh200	Reputation	Well Liked	Reach 200 Social Reputation	H_SYAKOH>=200
+repsyakoh300	Reputation	Much Admired	Reach 300 Social Reputation	H_SYAKOH>=300
+repsyakoh400	Reputation	Talk of the Town	Reach 400 Social Reputation	H_SYAKOH>=400
+repsyakoh500	Reputation	Star of Society	Reach 500 Social Reputation	H_SYAKOH>=500
+repkaji200	Reputation	Good Helper	Reach 200 Housework Reputation	H_KAJI>=200
+repkaji300	Reputation	Fine Housekeeper	Reach 300 Housework Reputation	H_KAJI>=300
+repkaji400	Reputation	Model Housekeeper	Reach 400 Housework Reputation	H_KAJI>=400
+repkaji500	Reputation	Domestic Wonder	Reach 500 Housework Reputation	H_KAJI>=500
+castle1	Castle and town	Past the Gate	Visit the Gatekeeper at the castle	RUN_OSHIRO[1]>=1
+castle2	Castle and town	Shining Armor	Visit the Royal Knight at the castle	RUN_OSHIRO[2]>=1
+castle3	Castle and town	Military Matters	Visit the General at the castle	RUN_OSHIRO[3]>=1
+castle4	Castle and town	State Business	Visit the Minister at the castle	RUN_OSHIRO[4]>=1
+castle5	Castle and town	Audience of Faith	Visit the Archbishop at the castle	RUN_OSHIRO[5]>=1
+castle6	Castle and town	Lady of the Court	Visit the Concubine at the castle	RUN_OSHIRO[6]>=1
+castle7	Castle and town	Tea with the Queen	Visit the Queen at the castle	RUN_OSHIRO[7]>=1
+castle8	Castle and town	Before the Throne	Visit the King at the castle	RUN_OSHIRO[8]>=1
+castle9	Castle and town	The Joke Is on You	Visit the Jester at the castle	RUN_OSHIRO[9]>=1
+castle10	Castle and town	The Young Officer	Meet the Young Officer at the castle	RUN_MONTH[44]>=1
+castleall	Castle and town	Friend of the Court	Visit all nine people in one game	RUN_OSHIRO[1]>=1&RUN_OSHIRO[2]>=1&RUN_OSHIRO[3]>=1&RUN_OSHIRO[4]>=1&RUN_OSHIRO[5]>=1&RUN_OSHIRO[6]>=1&RUN_OSHIRO[7]>=1&RUN_OSHIRO[8]>=1&RUN_OSHIRO[9]>=1
+trip1	Adventures	Eastern Woods	Go on an adventure to the east	RUN_MUSYA[1]>=1
+trip2	Adventures	Western Sands	Go on an adventure to the west	RUN_MUSYA[2]>=1
+trip3	Adventures	Southern Waters	Go on an adventure to the south	RUN_MUSYA[3]>=1
+trip4	Adventures	Northern Snow	Go on an adventure to the north	RUN_MUSYA[4]>=1
+kill1	Adventures	First Victory	Defeat 1 monster in one game	URA_KILL_MONSTR>=1
+kill50	Adventures	Monster Hunter	Defeat 50 monsters in one game	URA_KILL_MONSTR>=50
+kill100	Adventures	Scourge of Monsters	Defeat 100 monsters in one game	URA_KILL_MONSTR>=100
+outlaw1	Adventures	Banazard Behind Bars	Capture the outlaw Banazard	E_ETC[19]>=1
+outlaw2	Adventures	Banister Behind Bars	Capture the outlaw Banister	E_ETC[20]>=1
+outlaw3	Adventures	Castillo Behind Bars	Capture the outlaw Castillo	E_ETC[21]>=1
+wargod	Adventures	Stronger Than War	Defeat the War God	E_ETC[31]>=1
+dragon	Adventures	Dragon Tamer	Defeat the cheeky young dragon	E_ETC[10]>=1
+ghost	Adventures	Rest in Peace	Defeat the Ghost Knight	E_ETC[17]>=1
+eventspirit	Secrets	Whisper of the Spring	Meet the spirit	RUN_MONTH[28]>=1
+eventyoungspirit	Secrets	A Small Visitor	The little spirit comes to your house	RUN_MONTH[11]>=1
+eventunicorn	Secrets	One Horn	Find the unicorn	RUN_MONTH[30]>=1
+eventelf	Secrets	Pointed Ears	Meet the elf	RUN_MONTH[31]>=1
+eventolddragon	Secrets	Ancient Wisdom	Meet the old dragon	RUN_MONTH[32]>=1
+eventdemon	Secrets	A Dark Bargain	Meet the demon	RUN_MONTH[33]>=1
+eventcat	Secrets	Nine Lives	Meet the spirit cat	RUN_MONTH[35]>=1
+eventmermaid	Secrets	Song of the Sea	Meet the mermaid	RUN_MONTH[36]>=1
+eventvenus	Secrets	Blessed by Venus	Receive the blessing of Venus	RUN_MONTH[37]>=1
+eventteaparty	Secrets	Tea with Fairies	Join the fairy tea party	RUN_MONTH[47]>=1
+eventfairydance	Secrets	Dancing in Moonlight	Join the fairy dance	RUN_MONTH[48]>=1
+eventdemonparty	Secrets	Party in the Dark	Find the Demon King's party	RUN_MONTH[49]>=1
+eventguardian	Secrets	Written in the Stars	Meet your guardian star	RUN_MONTH[54]>=1
+eventfortune	Secrets	Crystal Ball	A fortune teller visits	RUN_MONTH[5]>=1
+eventjestervisit	Secrets	House Call	The jester visits your house	RUN_MONTH[8]>=1
+eventwizard	Secrets	Robes at the Door	A wizard visits your house	RUN_MONTH[10]>=1
+eventbird	Secrets	Hatched	A bird of paradise hatches	RUN_MONTH[17]>=1
+eventchallenge	Secrets	A Worthy Rival	A warrior challenges your daughter	RUN_MONTH[22]>=1
+eventdojo	Secrets	Dojo in Danger	Strangers come to challenge the dojo	RUN_MONTH[23]>=1
+eventrival	Secrets	The Rival	Her rival appears	RUN_MONTH[26]>=1
+eventcanvas	Secrets	Blank Canvas	She is inspired to paint	RUN_MONTH[39]>=1
+eventhonor	Secrets	Honored by the King	Receive an award at the castle	RUN_MONTH[52]>=1

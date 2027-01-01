@@ -40,6 +40,10 @@ struct opna_ssg {
 
 struct opna_ssg_resampler {
   int16_t buf[OPNA_SSG_SINCTABLELEN*4 * 2];
+  // PM2X: one window per channel for the sinc path, stored twice so that any
+  // start position is contiguous, and samples since the last non-zero input.
+  int16_t plane[3][OPNA_SSG_SINCTABLELEN * 2];
+  unsigned quiet[3];
   unsigned index;
 #ifdef LIBOPNA_ENABLE_LEVELDATA
   struct leveldata leveldata[3];

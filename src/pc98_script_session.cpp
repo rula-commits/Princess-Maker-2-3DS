@@ -2868,7 +2868,7 @@ void Pc98ScriptSession::updateCalendar(PmBasicAbiState& state,
     }
 }
 
-RetailCoreState Pc98ScriptSession::snapshot() const {
+RetailCoreState Pc98ScriptSession::snapshot(bool shownOnly) const {
     RetailCoreState result;
     result.video = video_.snapshot();
     // NP2kai's display GDC bank and CPU VRAM bank are independent. Source
@@ -2987,23 +2987,27 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
                                        std::to_string(index) + "]");
         }
     };
-    copyArray(result.workCounters, "RUN_ARBEIT");
-    copyArray(result.studyCounters, "RUN_KITAERU");
-    copyArray(result.vacationCounters, "RUN_BACANCE");
-    copyArray(result.talkCounters, "RUN_TALK");
-    copyArray(result.martialCounters, "RUN_MUSYA");
-    copyArray(result.townCounters, "RUN_MACHI");
-    copyArray(result.healthCounters, "RUN_KENKOH");
-    copyArray(result.guardianCounters, "RUN_SYUGOSEI");
-    copyArray(result.palaceCounters, "RUN_OSHIRO");
-    copyArray(result.harvestCounters, "RUN_SYUKAKUSAI");
-    copyArray(result.workGradeCounters, "GRA_ARBEIT");
-    copyArray(result.monthlyCounters, "RUN_MONTH");
-    copyArray(result.socialCounters, "S_JINMYAKU");
-    copyArray(result.eventState, "E_ETC");
+    if (!shownOnly) {
+        copyArray(result.workCounters, "RUN_ARBEIT");
+        copyArray(result.studyCounters, "RUN_KITAERU");
+        copyArray(result.vacationCounters, "RUN_BACANCE");
+        copyArray(result.talkCounters, "RUN_TALK");
+        copyArray(result.martialCounters, "RUN_MUSYA");
+        copyArray(result.townCounters, "RUN_MACHI");
+        copyArray(result.healthCounters, "RUN_KENKOH");
+        copyArray(result.guardianCounters, "RUN_SYUGOSEI");
+        copyArray(result.palaceCounters, "RUN_OSHIRO");
+        copyArray(result.harvestCounters, "RUN_SYUKAKUSAI");
+        copyArray(result.workGradeCounters, "GRA_ARBEIT");
+        copyArray(result.monthlyCounters, "RUN_MONTH");
+        copyArray(result.socialCounters, "S_JINMYAKU");
+        copyArray(result.eventState, "E_ETC");
+    }
 
-    result.numericVariables = runtime_.numericVariables();
-    result.stringVariables = runtime_.stringVariables();
+    if (!shownOnly) {
+        result.numericVariables = runtime_.numericVariables();
+        result.stringVariables = runtime_.stringVariables();
+    }
     result.fallbackNativeCalls = nativeApi_.fallbackCallCounts();
 
     result.illnessRate = value("S_BYOUKI");
@@ -3052,6 +3056,7 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
         const auto id = static_cast<std::int32_t>(type);
         auto& window = result.text.wids[type];
         window.open = value(textKey("OPEN", id)) != 0;
+        if (shownOnly && !window.open && id != result.text.currentWindow) continue;
         window.sourceRasterized =
             sourceOnDisplayPage(textKey("SOURCE_RASTERIZED", id));
         window.x = value(textKey("X", id));
@@ -3104,11 +3109,12 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
     result.disk.floppySkipped = value("PM2_DISK_FLOPPY_SKIP");
     result.disk.selectedDisk = value("PM2_DISK_SELECTED_DISK");
     result.disk.selectedDrive = value("PM2_DISK_SELECTED_DRIVE");
-    for (std::size_t index = 0; index < result.disk.headers.size(); ++index) {
+    const bool disk = result.disk.open || !shownOnly;
+    for (std::size_t index = 0; disk && index < result.disk.headers.size(); ++index) {
         result.disk.headers[index] =
             runtime_.stringVariable(indexedName("PM2_DISK_HEADER", index));
     }
-    for (std::size_t index = 0; index < result.disk.slots.size(); ++index) {
+    for (std::size_t index = 0; disk && index < result.disk.slots.size(); ++index) {
         const auto slot = index + 1U;
         auto& target = result.disk.slots[index];
         target.occupied = value(indexedName("PM2_DISK_SLOT_OCCUPIED", slot)) != 0;
@@ -3124,28 +3130,31 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
     }
     result.disk.sideMessage = runtime_.stringVariable("PM2_DISK_SIDE_MESSAGE");
     result.disk.cursorSelection=value("PM2_DISK_CURSOR_SELECTION");
-    for(int slot=12;slot<=21;++slot)result.disk.extraSideMessages[slot-12]=runtime_.stringVariable(indexedName("PM2_DISK_SIDE_MESSAGE",slot));
+    for(int slot=12;disk&&slot<=21;++slot)result.disk.extraSideMessages[slot-12]=runtime_.stringVariable(indexedName("PM2_DISK_SIDE_MESSAGE",slot));
     result.background = video_.displaySurfaceSnapshot();
-    result.face = face_;
-    result.face.sourceRasterized =
-        sourceOnDisplayPage("PM2_TXFACE_RASTERIZED");
-    result.girl = girl_;
-    result.event = event_;
-    result.anime = anime_;
-    {
-        auto workSurface = animeIndexedAraSurface(video_, anime_.windowType);
-        result.anime.workingPixels.assign(640U * 400U, 0U);
-        const auto workPixels = workSurface.pixels();
-        for (std::uint32_t y = 0; y < workSurface.height(); ++y) {
-            std::copy_n(workPixels.begin() + static_cast<std::ptrdiff_t>(
-                            static_cast<std::size_t>(y) * workSurface.width()),
-                        workSurface.width(),
-                        result.anime.workingPixels.begin() +
-                            static_cast<std::ptrdiff_t>(
-                                static_cast<std::size_t>(y) * 640U));
+    result.face.resource = face_.resource;
+    if (!shownOnly) {
+        result.face = face_;
+        result.face.sourceRasterized =
+            sourceOnDisplayPage("PM2_TXFACE_RASTERIZED");
+        result.girl = girl_;
+        result.event = event_;
+        result.anime = anime_;
+        {
+            auto workSurface = animeIndexedAraSurface(video_, anime_.windowType);
+            result.anime.workingPixels.assign(640U * 400U, 0U);
+            const auto workPixels = workSurface.pixels();
+            for (std::uint32_t y = 0; y < workSurface.height(); ++y) {
+                std::copy_n(workPixels.begin() + static_cast<std::ptrdiff_t>(
+                                static_cast<std::size_t>(y) * workSurface.width()),
+                            workSurface.width(),
+                            result.anime.workingPixels.begin() +
+                                static_cast<std::ptrdiff_t>(
+                                    static_cast<std::size_t>(y) * 640U));
+            }
         }
+        result.effect = effect_;
     }
-    result.effect = effect_;
     result.audio = audio_;
     result.item = item_;
     result.tournament = tournament_;
@@ -3153,9 +3162,11 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
     result.tournamentSourceRasterized =
         sourceOnDisplayPage("PM2_TOUR_SOURCE_RASTERIZED");
     result.palette = palette_;
-    result.virtualBackground = virtualBackground_;
-    result.virtualBackground.indexedPixels =
-        indexedAraSurface(video_, Pc98Ara::Ara001).pixels();
+    if (!shownOnly) {
+        result.virtualBackground = virtualBackground_;
+        result.virtualBackground.indexedPixels =
+            indexedAraSurface(video_, Pc98Ara::Ara001).pixels();
+    }
 
     // MAINLOOP source command identities. Labels are stored as CP932 bytes so
     // they travel through the same PC-98 glyph decoder as retail script text.
@@ -3185,6 +3196,7 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
     }
 
     result.graph.pageOpen = value("PM2_GR_OPEN") != 0;
+    if (shownOnly && !result.graph.pageOpen) return result; // not on the screen
     result.graph.lastWindowType = value("PM2_GR_WINDOW_TYPE");
     result.graph.lastWindowHandle = value("PM2_GR_WINDOW_HANDLE");
     result.graph.saveBank = value("PM2_GR_SAVE_BANK");
@@ -3217,6 +3229,7 @@ RetailCoreState Pc98ScriptSession::snapshot() const {
     for (std::int32_t handle = 1; handle <= 32; ++handle) {
         auto& window = result.graph.wids[static_cast<std::size_t>(handle)];
         window.active = value(graphKey("ACTIVE", handle)) != 0;
+        if (shownOnly && !window.active) continue;
         window.sourceRasterized =
             sourceOnDisplayPage(graphKey("SOURCE_RASTERIZED", handle));
         window.frameSourceRasterized =

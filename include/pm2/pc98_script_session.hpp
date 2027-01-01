@@ -585,6 +585,8 @@ public:
     void setPc98GlyphAtlas(const Pc98GlyphAtlas* atlas);
     void setPc98VisualCatalog(const Pc98VisualCatalog* catalog);
     void setInteractive(bool enabled) noexcept { interactive_ = enabled; }
+    // Show each text at once instead of letter by letter.
+    void setInstantText(bool enabled) noexcept { instantText_ = enabled; }
     void setOpeningPresentationSync(bool enabled) noexcept { openingPresentationSync_ = enabled; }
     // Offline trace-only, NEVER production/graphics-parity.
     void setLogicOnlyRasterSkipForTesting(bool v) noexcept { logicOnlyRasterSkipForTesting_ = v; }
@@ -675,7 +677,11 @@ public:
         return hostInput_.mouseState();
     }
     [[nodiscard]] Pc98MouseButtons readDelayedMouseButtons() noexcept {
-        return hostInput_.readDelayedMouseButtons();
+        const auto buttons = hostInput_.readDelayedMouseButtons();
+        if (!pressBeforeText_) return buttons;
+        const auto& mouse = hostInput_.mouseState();
+        pressBeforeText_ = mouse.leftDown() || mouse.rightDown();
+        return {};
     }
     [[nodiscard]] Pc98MouseButtons readLatchedMouseButtons() noexcept {
         return hostInput_.readLatchedMouseButtons();
@@ -761,7 +767,11 @@ public:
     }
     // The DAC changes on source IRQ ticks even while BASIC is suspended.
     const RetailPaletteState& livePalette() const noexcept { return palette_; }
-    RetailCoreState snapshot() const;
+    // shownOnly leaves out what no picture or control reads: pixel copies of
+    // work memory, the graph records and the maps of all variables.
+    RetailCoreState snapshot(bool shownOnly = false) const;
+    bool quickViews() const noexcept { return quickViews_; }
+    void setQuickViews(bool enabled) noexcept { quickViews_ = enabled; }
 
 private:
     friend struct PaletteParityProbe;
@@ -1073,6 +1083,15 @@ private:
     std::uint64_t mushaPresentationSerial_{};
     bool interactive_{true};
     bool openingPresentationSync_{};
+#ifdef __3DS__
+    bool pressBeforeText_{}; // held since before the text on show appeared
+    bool instantText_{true}; // a picture takes longer than a letter should
+    bool quickViews_{true};
+#else
+    bool pressBeforeText_{};
+    bool instantText_{};
+    bool quickViews_{};
+#endif
     bool logicOnlyRasterSkipForTesting_{};
     // The retail BBLOOP handles BBCOMPLIN AX=1 by calling WAITU and loading
     // MAINLOOP. Keep this outer-loop continuation across a yielded host wait.

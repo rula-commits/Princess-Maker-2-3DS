@@ -1,0 +1,46 @@
+#!/bin/bash
+# Build PM2X for New Nintendo 3DS.
+# Uses devkitPro when DEVKITARM is set (packages: 3ds-dev), otherwise set
+# CROSS, CTRU, C3D, C2D and TOOLS by hand.
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
+OUT=${1:-$ROOT/build-n3ds}; mkdir -p "$OUT/obj"
+if [ -n "$DEVKITARM" ]; then
+  CROSS=${CROSS:-$DEVKITARM/bin/arm-none-eabi-}; TOOLS=${TOOLS:-$DEVKITPRO/tools/bin}
+  INC=${INC:--I$DEVKITPRO/libctru/include}; LIBS=${LIBS:--L$DEVKITPRO/libctru/lib}; SPECS=${SPECS:-3dsx.specs}
+fi
+ARCH="-march=armv6k -mtune=mpcore -mfloat-abi=hard -mfpu=vfp -mtp=soft"
+COMMON="$ARCH -I$HERE -MMD -O2 -mword-relocations -ffunction-sections -fdata-sections -D__3DS__ $INC -I$ROOT/include -w"
+# newlib's int32_t is "long"; the engine mixes it with int as desktop C++ allows.
+COMMON="$COMMON -U__INT32_TYPE__ -D__INT32_TYPE__=int -U__UINT32_TYPE__ -D__UINT32_TYPE__=unsigned"
+FM=$ROOT/third_party/98fmplayer
+CPP=$(ls "$ROOT"/src/*.cpp | grep -vE '/(fluid_gm|r36s_port)\.cpp$'; ls "$HERE"/*.cpp)
+C="$ROOT/src/fm98.c $FM/fmdriver/fmdriver_pmd.c $FM/fmdriver/fmdriver_common.c $FM/fmdriver/ppz8.c $FM/libopna/opna.c $FM/libopna/opnafm.c $FM/libopna/opnassg.c $FM/libopna/opnassg-sinc-c.c $FM/libopna/opnadrum.c $FM/libopna/opnaadpcm.c $FM/libopna/opnatimer.c"
+compile() {
+  o="$OUT/obj/$(basename "$1").o"; d="${o%.o}.d"
+  # Reuse an object only if nothing it was built from has changed, headers and
+  # this script included: a stale object can disagree about a struct's layout.
+  if [ -f "$o" ] && [ -f "$d" ] && [ "$o" -nt "$HERE/build.sh" ]; then
+    stale=0
+    for dep in $(sed -e 's/^[^:]*://' -e 's/\\$//' "$d"); do [ "$o" -nt "$dep" ] || { stale=1; break; }; done
+    [ $stale = 0 ] && return 0
+  fi
+  case "$1" in
+    */native_main.cpp) "${CROSS}g++" $COMMON -std=gnu++20 -Dmain=pm2x_main -c "$1" -o "$o" ;;
+    *.cpp) "${CROSS}g++" $COMMON -std=gnu++20 "-DPM2X_SOURCE_DIR=\"/3ds/pm2x\"" -c "$1" -o "$o" ;;
+    *) "${CROSS}gcc" $COMMON -O3 -std=gnu11 -I"$FM" -c "$1" -o "$o" ;;
+  esac || { echo "FAILED $1"; rm -f "$o"; return 1; }
+}
+export -f compile; export OUT CROSS COMMON FM HERE
+echo $CPP $C | tr ' ' '\n' | xargs -P"$(nproc)" -I{} bash -c 'compile {}'
+"${CROSS}g++" $ARCH -specs="${SPECS}" "$OUT"/obj/*.o $LIBS -lcitro2d -lcitro3d -lctru -lm -Wl,-Map,"$OUT/pm2x.map" -o "$OUT/pm2x.elf"
+"${CROSS}strip" -o "$OUT/pm2x-stripped.elf" "$OUT/pm2x.elf"
+"$TOOLS/smdhtool" --create "PM2X" "Princess Maker 2 engine, bring your own game" "PM2X contributors" "$HERE/icon.png" "$OUT/pm2x.smdh"
+"$TOOLS/3dsxtool" "$OUT/pm2x.elf" "$OUT/pm2x.3dsx" --smdh="$OUT/pm2x.smdh"
+ls -l "$OUT/pm2x.3dsx"
+# Optional installable version, when makerom is available.
+if [ -n "$MAKEROM" ]; then
+  "$MAKEROM" -f cia -o "$OUT/pm2x.cia" -elf "$OUT/pm2x-stripped.elf" -rsf "$HERE/pm2x.rsf" -icon "$OUT/pm2x.smdh" \
+    ${BANNER:+-banner "$BANNER"} -exefslogo -target t
+  ls -l "$OUT/pm2x.cia"
+fi

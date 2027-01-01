@@ -84,7 +84,11 @@ private:
     std::vector<std::int16_t> renderFrames(std::size_t frameCount);
 
     mutable std::recursive_mutex mutex_;
+#ifdef __3DS__
+    void* producer_{}; // libctru thread: needs its own core and stack size
+#else
     std::thread producer_;
+#endif
     std::atomic<bool> stopProducer_{false};
     std::atomic<bool> muted_{false};
     std::atomic<int> volumePercent_{100};

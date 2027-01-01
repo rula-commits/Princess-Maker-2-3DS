@@ -1,0 +1,512 @@
+# Japanese menu choice<TAB>English<TAB>furigana. Keep the English short: about 24 letters
+# for two-column menus, 15 for three. Furigana: one reading for each run of kanji,
+# separated by "/". make_menu.py turns this into code.
+やめる	Never mind
+着替えさせる	Make her change	きが
+いや，そのままだ	No, leave it
+占ってもらう	Have fortune told	うらな
+断る	Refuse	ことわ
+買う	Buy	か
+買わない	Don't buy	か
+喜んで売る	Gladly sell	よろこ/う
+断じて売らない	Never sell	だん/う
+魔法技術	Magic skill	まほうぎじゅつ
+魔力	Magic power	まりょく
+抗魔力	Magic defense	こうまりょく
+はい	Yes
+いいえ	No
+許す	Forgive	ゆる
+食べる	Eat	た
+食べない	Don't eat	た
+承知する	Agree	しょうち
+返してあげる	Give it back	かえ
+見逃す	Let them go	みのが
+攻撃する	Attack	こうげき
+魔法を使う	Use magic	まほう/つか
+道具を使う	Use an item	どうぐ/つか
+角笛を渡す	Hand over the horn	つのぶえ/わた
+近寄る	Go closer	ちかよ
+近寄らない	Stay away	ちかよ
+魔性の力をもらう	Take demonic power	ましょう/ちから
+１０００Ｇで売る	Sell for 1000G	う
+１５００Ｇで売る	Sell for 1500G	う
+２００Ｇ払う	Pay 200G	はら
+竜の遺跡を去る	Leave the dragon ruins	りゅう/いせき/さ
+戦いを挑む	Challenge	たたか/いど
+背を高くする	Become taller	せ/たか
+背を低くする	Become shorter	せ/ひく
+体重を軽くする	Lose weight	たいじゅう/かる
+猫の眼石を返さない	Keep the cat's-eye stone	ねこ/めいし/かえ
+作品を描く	Paint a picture	さくひん/か
+やめておく	Not now
+約束する	Promise	やくそく
+体力	Constitution	たいりょく
+筋力	Strength	きんりょく
+知能	Intelligence	ちのう
+気品	Refinement	きひん
+色気	Charisma	いろけ
+買物をする	Shop	かいもの
+買物する	Shop	かいもの
+店を出る	Leave the shop	みせ/で
+食事する	Eat a meal	しょくじ
+不用品を売る	Sell unwanted things	ふようひん/う
+売る	Sell	う
+寄付する	Donate	きふ
+しない	Don't
+説教する	Scold her	せっきょう
+ほおっておく	Leave her alone
+親子の語らい	Heart-to-heart	おやこ/かた
+おこづかい	Pocket money
+お説教	Scolding	せっきょう
+近頃の調子	How she's doing	ちかごろ/ちょうし
+勉強のこと	Her studies	べんきょう
+その他の話題	Other topics	た/わだい
+娘の帰りを待つ	Wait for her return	むすめ/かえ/ま
+守護星に祈る	Pray to guardian	しゅごせい/いの
+持ち物	Items	も/もの
+ステータス	Status
+プロフィール	Profile
+収穫祭へ行く	Go to Harvest Festival	しゅうかくさい/い
+休息する	Rest	きゅうそく
+取り消し	Cancel	と/け
+収穫祭に参加しない	Skip the festival	しゅうかくさい/さんか
+スケジュールを実行	Start the schedule	じっこう
+娘を鍛える	Lessons	むすめ/きた
+娘を働かせる	Work	むすめ/はたら
+武者修行に出す	Adventure	むしゃしゅぎょう/だ
+休みをあげる	Time off	やす
+スケジュールに組み込む	Add to schedule	く/こ
+最初から始める	New game	さいしょ/はじ
+時を戻す	Load game	とき/もど
+終了する	Quit	しゅうりょう
+家へ帰る	Go home	いえ/かえ
+冒険を続ける	Keep exploring	ぼうけん/つづ
+休む	Rest	やす
+道具使う	Use item	どうぐつか
+装備変更	Equipment	そうびへんこう
+キャンプ	Camp
+話しをする	Talk	はな
+無視する	Ignore	むし
+戦う	Fight	たたか
+話しかける	Talk to it	はな
+逃げる	Run away	に
+隠れる	Hide	かく
+門番	Gatekeeper	もんばん
+近衛騎士	Royal Knight	このえきし
+将軍	General	しょうぐん
+大臣	Minister	だいじん
+司教	Bishop	しきょう
+寵姫	Concubine	ちょうき
+王妃	Queen	おうひ
+国王	King	こくおう
+道化師	Jester	どうけし
+青年武官	Young Officer	せいねんぶかん
+無理はさせない	Don't push her	むり
+とにかく丈夫な子に	Just make her sturdy	じょうぶ/こ
+おしとやかな子に	Make her ladylike	こ
+ダイエットさせる	Put her on a diet
+この方針でいこう	Use this plan	ほうしん
+今まで通り	Keep it as it is	いま/どお
+与える	Give	あた
+与えない	Don't give	あた
+父	Father	ちち
+執事	Butler	しつじ
+かまわない	Go ahead
+時を刻む	Save game	とき/きざ
+ひとときの別れ	Quit for now	わか
+時間を記録する	Save game	じかん/きろく
+時間を戻す	Load game	じかん/もど
+ユーザーディスクを作る	Make a user disk	つく
+山	Mountains	やま
+海	Seaside	うみ
+家に帰ります	Go home	いえ/かえ
+挑戦を受ける	Accept the challenge	ちょうせん/う
+名乗り出る	Step forward	なの/で
+黙っている	Keep quiet	だま
+「武闘会」	Combat Tournament	ぶとうかい
+「王国芸術祭」	Art Festival	おうこくげいじゅつさい
+「ダンスパーティー」	Dance Party
+「お料理コンクール」	Cooking Contest	りょうり
+予定を変更する	Change the plan	よてい/へんこう
+いやこのままだ	No, keep it
+ＭＩＤＩ音源を使用する	Use MIDI sound	おんげん/しよう
+ＭＩＤＩ音源を使用しない	Don't use MIDI sound	おんげん/しよう
+カラー	Color
+白黒液晶	Black-and-white LCD	しろくろえきしょう
+ＥＭＳメモリを全て使用する	Use all EMS memory	すべ/しよう
+ＥＭＳメモリを使用しない	Don't use EMS memory	しよう
+# Main menu (fixed order in the game)
+スケジュール	Schedule
+娘と話す	Talk	むすめ/はな
+健康管理	Health	けんこうかんり
+街に行く	Town	まち/い
+お城へ行く	Castle	しろ/い
+# Lessons
+自然科学	Science	しぜんかがく
+詩文	Poetry	しぶん
+神学	Theology	しんがく
+軍学	Strategy	ぐんがく
+剣術	Fencing	けんじゅつ
+格闘術	Combat	かくとうじゅつ
+魔法	Magic	まほう
+礼法	Protocol	れいほう
+絵画	Painting	かいが
+舞踊	Dance	ぶよう
+# Work
+家の手伝	Housework	いえ/てつだ
+家の手伝い	Housework	いえ/てつだ
+子守	Babysitting	こもり
+宿屋	Inn	やどや
+農場	Farm	のうじょう
+教会	Church	きょうかい
+料理屋	Restaurant	りょうりや
+木コリ	Woodcutter	き
+髪結い	Salon	かみゆ
+左官	Plastering	さかん
+狩人	Hunter	かりゅうど
+墓守	Graveyard	はかもり
+家庭教師	Tutor	かていきょうし
+酒場	Bar	さかば
+ヤミ酒場	Sleazy Bar	さかば
+夜の殿堂	Cabaret	よる/でんどう
+# Adventure and rest
+東部	East	とうぶ
+西部	West	せいぶ
+南部	South	なんぶ
+北部	North	ほくぶ
+自由行動	Free time	じゆうこうどう
+バカンス	Vacation
+安静	Bed rest	あんせい
+ｻﾅﾄﾘｳﾑ	Sanatorium
+サナトリウム	Sanatorium
+# Town
+武器屋	Armory	ぶきや
+仕立屋	Tailor	したてや
+雑貨屋	General Store	ざっかや
+医院	Clinic	いいん
+なんでも屋	Odd Jobs Shop	や
+職業安定所	Job Office	しょくぎょうあんていじょ
+監視	Under watch	かんし
+# Equipment buttons in the item list
+武器外す	Remove weapon	ぶきはず
+防具外す	Remove armor	ぼうぐはず
+# Weapons
+こん棒	Club	ぼう
+銅の剣	Bronze Sword	どう/けん
+鉄の短剣	Iron Short Sword	てつ/たんけん
+鉄の長剣	Iron Long Sword	てつ/ちょうけん
+両手鉄剣	Two-Handed Sword	りょうててっけん
+ﾐｽﾘﾙ剣	Mithril Sword	けん
+東方片刃剣	Eastern Blade	とうほうかたはけん
+恩賜の剣	King's Sword	おんし/けん
+武神の剣	War God's Sword	ぶしん/けん
+ヴｧﾙｷｭﾘｱの剣	Valkyrie's Sword	けん
+# Armor
+皮の鎧	Leather Armor	かわ/よろい
+鎖帷子	Chain Mail	くさりかたびら
+鉄の鎧	Iron Armor	てつ/よろい
+ミスリルの鎧	Mithril Armor	よろい
+ﾐｽﾘﾙの鎧	Mithril Armor	よろい
+シルクの鎧	Silk Armor	よろい
+龍のレオタ-ド	Dragon Leotard	りゅう
+# Clothes
+夏物の服	Summer Clothes	なつもの/ふく
+冬物の服	Winter Clothes	ふゆもの/ふく
+木綿のﾄﾞﾚｽ	Cotton Dress	もめん
+シルクのﾄﾞﾚｽ	Silk Dress
+レザーのﾄﾞﾚｽ	Leather Dress
+トゲトゲの服	Spiky Clothes	ふく
+傾国のローブ	Temptress Robe	けいこく
+悪魔のドレス	Demon's Dress	あくま
+# Goods and treasures
+快癒丸	Healing Pill	かいゆがん
+投げ焙碌	Fire Bomb	な/ほうろく
+お人形	Doll	にんぎょう
+ティーカップ	Teacup
+書物	Book	しょもつ
+詩集	Poetry Book	ししゅう
+精霊の指輪	Spirit Ring	せいれい/ゆびわ
+ユニｺｰﾝの角笛	Unicorn's Horn	つのぶえ
+悪魔のぺﾝﾀﾞﾝﾄ	Demon's Pendant	あくま
+ビｰﾅｽの首飾り	Venus Necklace	くびかざ
+漆黒のウロコ	Jet-Black Scale	しっこく
+猫の眼石	Cat's-Eye Stone	ねこ/めいし
+ドラゴンの牙	Dragon Fang	きば
+人魚の涙	Mermaid's Tear	にんぎょ/なみだ
+銀色の毛皮	Silver Fur	ぎんいろ/けがわ
+誘惑の香水	Alluring Perfume	ゆうわく/こうすい
+至福のパン粉	Blissful Flour	しふく/こ
+貴婦人のリング	Lady's Ring	きふじん
+極楽鳥の卵	Paradise Bird Egg	ごくらくちょう/たまご
+名匠の絵筆	Master's Brush	めいしょう/えふで
+氷のかけら	Ice Shard	こおり
+無敵の指輪	Invincible Ring	むてき/ゆびわ
+王家の竪琴	Royal Harp	おうけ/たてごと
+豊乳丸	Bust Pill	ほうにゅうがん
+いにしえのﾐﾙｸ	Ancient Milk
+# Food
+ケーキ	Cake
+魚貝料理	Seafood Dish	ぎょかいりょうり
+肉料理	Meat Dish	にくりょうり
+妖精の蜜	Fairy Honey	ようせい/みつ
+# Parts of the effect line. "+" starts an effect, and a number may follow it.
++攻撃	Atk
++攻	Atk
++防御	Def
++防	Def
++戦技	Skill
++戦	Skill
++抗魔	MagDef
++体力	Con
++知能	Int
++気品	Ref
++色気	Cha
++感受	Sens
++芸術	Art
++体重	Weight
++ｽﾄﾚｽ	Stress
++ﾓﾗﾙ	Morals
++戦士評価	Fame
++ＨＰ回復	Restores HP
++ＭＰが減らない	MP never drops
++攻撃用	Use to attack
++使うとﾊﾞｽﾄUP	Use: bust up
++使うとやせる	Use: lose weight
+# Music choice at start-up
+ＦＭ音源	FM sound (built in)	おんげん
+ＭＩＤＩ(MT-32)	MT-32 MIDI
+GENERAL MIDI(ＧＭ)	General MIDI
+# Words this port draws itself.
+選択	Choose	せんたく
+実績	Achievements	じっせき
+戻る	Back	もど
+全体画面	Picture	ぜんたいがめん
+決定	OK	けってい
+空き	Empty	あ
+1月	Jan	がつ
+2月	Feb	がつ
+3月	Mar	がつ
+4月	Apr	がつ
+5月	May	がつ
+6月	Jun	がつ
+7月	Jul	がつ
+8月	Aug	がつ
+9月	Sep	がつ
+10月	Oct	がつ
+11月	Nov	がつ
+12月	Dec	がつ
+# Labels and values of the status windows.
+戦士評価	Fighter reputation
+魔法評価	Magic reputation
+社交評価	Social reputation
+家事評価	Housework reputation
+ストレス	Stress
+ＨＰ	HP
+ＭＰ	MP
+戦意	Fighting spirit
+もうけ	Earnings
+感受性	Sensitivity
+使った金	Spent
+因業	Sin
+モラル	Morals
+お金	Money
+賞金	Prize
+芸術	Art
+料理	Cooking
+戦闘技術	Combat skill
+体重	Weight
+防御力	Defense
+身長	Height
+話術	Conversation
+礼儀作法	Decorum
+気だて	Temperament
+攻撃力	Attack
+掃除洗濯	Cleaning
+信仰	Faith
+人脈	Connections
+懸賞金	Bounty
+俸給	Salary
+お手当	Allowance
+食費	Food
+費用	Cost
+病気指数	Illness risk
+非行化指数	Delinquency risk
+誕生日	Birthday
+血液型	Blood type
+年齢	Age
+守護星	Guardian deity
+子宮名	Star sign
+芸術点	Art score
+技術点	Technique score
+総合点	Total score
+引出物	Gift
+占い金額	Fortune teller's fee
+name	Name
+family	Family
+武器	Weapon
+防具	Armor
+健康です	She is healthy
+風邪気味です	She has a slight cold
+軽い肺炎です	She has mild pneumonia
+悪性肺炎です	She has severe pneumonia
+重態です	She is seriously ill
+瀕死の重態です	She is near death
+素直です	She is well-behaved
+やや反抗的です	She is a little rebellious
+反抗的です	She is rebellious
+非行化してます	She has gone astray
+愚連隊の仲間	She runs with a street gang
+恋をしています	She is in love
+健康「無理しない」	Plan: take it easy
+健康「丈夫な子に」	Plan: make her sturdy
+健康「おしとやか」	Plan: graceful
+健康「ダイエット」	Plan: diet
+太陽神	Sol (sun)
+月神	The Moon
+火星神	Mars
+水星神	Mercury
+木星神	Jupiter
+金星神	Venus
+土星神	Saturn
+天王星神	Uranus
+海王星神	Neptune
+冥王星神	Hades
+白羊宮	Aries
+金牛宮	Taurus
+双児宮	Gemini
+巨蟹宮	Cancer
+獅子宮	Leo
+処女宮	Virgo
+天秤宮	Libra
+天蝎宮	Scorpio
+人馬宮	Sagittarius
+磨羯宮	Capricorn
+宝瓶宮	Aquarius
+双魚宮	Pisces
+Ａ	A
+Ｂ	B
+Ｏ	O
+ＡＢ	AB
+太陽神ソル	Sol (sun)
+月神ザ・ムーン	The Moon
+火星神マーズ	Mars
+水星神マーキュリー	Mercury
+木星神ジュピター	Jupiter
+金星神ビーナス	Venus
+土星神サターン	Saturn
+天王星神ウラヌス	Uranus
+海王星神ネプチューン	Neptune
+冥王星神ハーデス	Hades
+# Names and seasons inside story lines, without the dot between names.
+アニータカサンドラ	Anita Cassandra
+ウェンディーラキシス	Wendy Lakisis
+ウェンデｨｰラキシス	Wendy Lakisis
+カタナテラー	Katana Terror
+カールフォックス	Carl Fox
+サラームナセル	Salaam Nasser
+ジェニファーザクィーン	Jennifer the Queen
+タオランファン	Tao Lanfang
+ダムダム	Damdam
+チャンクーロン	Chan Kulong
+ドン＝レオジョナサン	Don Leo Jonathan
+ナターシャドリプシコワ	Natasha Doripshkova
+バンバンビザロ	Bang Bang Bizarro
+フランソワモーレ	Francoise Morley
+ホルストハイムマン	Horst Heimman
+マッスルハルバル	Muscle Harbal
+ミィーア	Mia
+剣士レフトール	Leftor the swordsman
+パトレイシアハーン	Patricia Hearn
+アーニス	Ernis
+ジェニファー	Jennifer
+ジュリエッタ	Julietta
+トーベ	Tobe
+ナターシャ	Natasha
+パトレイシア	Patricia
+フィオリナ	Fiorina
+フランソワ	Francoise
+マルシア	Marcia
+ランファン	Lanfang
+アニータ	Anita
+ウェンディー	Wendy
+春	spring
+夏	summer
+秋	autumn
+冬	winter
+# Careers and wanted criminals, used inside story lines.
+女王	Queen
+宰相	prime minister
+大司教	archbishop
+博士	doctor of sciences
+シスター	nun
+裁判官	judge
+学士	scholar
+子守就職	work at the nursery
+宿屋就職	work at the inn
+農場就職	work at the farm
+教会就職	work at the church
+料理屋就職	work at the restaurant
+木コリ就職	woodcutter
+髪結い就職	hairdresser
+左官就職	plasterer
+狩人就職	hunter
+墓守就職	gravekeeper
+家庭教師就職	tutor
+酒場就職	work at the bar
+ヤミ酒場就職	adult night work
+夜の殿堂就職	work at the cabaret
+女官	lady-in-waiting
+子守アルバイト	part-time babysitter
+宿屋アルバイト	part-timer at the inn
+農場アルバイト	part-timer at the farm
+教会アルバイト	part-timer at the church
+料理屋アルバイト	part-timer at the restaurant
+木コリアルバイト	part-time woodcutter
+髪結いアルバイト	part-time hairdresser
+左官アルバイト	part-time plasterer
+狩人アルバイト	part-time hunter
+墓守アルバイト	part-time gravekeeper
+家庭教師アルバイト	part-time tutor
+酒場アルバイト	part-timer at the bar
+ヤミ酒場アルバイト	adult night work
+夜の殿堂アルバイト	part-timer at the cabaret
+家事手伝い	helping at home
+勇者	hero
+近衛隊長	captain of the guard
+武道師範	master of arms
+騎士	knight
+兵士	soldier
+賞金稼ぎ	bounty hunter
+傭兵	mercenary
+王宮魔法師	court wizard
+魔法師範	master of magic
+魔道士	sorceress
+魔法使い	wizard
+占い師	fortune teller
+手品師	stage magician
+大道芸人	street performer
+王の寵姫	the King's concubine
+伯爵夫人	countess
+富豪の妻	wife of a rich man
+商家の妻	wife of a merchant
+農家の妻	wife of a farmer
+地主の愛人	a landlord's mistress
+出戻り	a divorce
+花嫁修行	preparing for marriage
+作家	writer
+画家	painter
+舞踏家	dancer
+ＳＭ女王	adult night work
+暗黒街のボス	boss of the underworld
+ゴロツキ	thug
+高級娼婦	adult night work
+サギ師	swindler
+街娼	adult night work
+魔王	Demon King
+バナザード	Banazard
+バニスター	Banister
+カスティーヨ	Castillo
+バナザードバニスター	Banazard and Banister
+バニスターカスティーヨ	Banister and Castillo
+バナザードカスティーヨ	Banazard and Castillo
+バナザードバニスターカスティーヨ	Banazard, Banister and Castillo
