@@ -1,5 +1,9 @@
 # PM2X — Princess Maker 2 native engine reconstruction
 
+
+https://github.com/user-attachments/assets/4a060470-7e63-414e-8857-527487e79f43
+
+
 Experimental C++20 reconstruction of the 1993 Japanese PC-9801 game engine, based on the original 8086 assembly source released by [ritsuro](https://github.com/ritsuro/PrincessMaker2xPC9801). PM2X runs the game logic natively; the executable does not require a PC-98 or x86 CPU emulator.
 
 This is an unofficial engine reconstruction. It is not a standalone copy of the game. The original Japanese PC-98 retail data and compatible bitmap font must be supplied by the user. This edition is not endorsed by the original rights holders.
