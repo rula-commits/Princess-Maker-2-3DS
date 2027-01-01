@@ -49,10 +49,11 @@ jobs:
         shell: pwsh
         timeout-minutes: 2
         run: |
-          C:\msys64\ucrt64\bin\objdump.exe -p dist-windows\pm2x.exe | Select-String "DLL Name"
-          C:\msys64\ucrt64\bin\objdump.exe -p dist-windows\SDL2.dll | Select-String "DLL Name"
           $env:PATH = "C:\Windows\System32;C:\Windows"
           & dist-windows\pm2x.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:SDL_VIDEODRIVER = "dummy"; $env:SDL_AUDIODRIVER = "dummy"
+          & dist-windows\pm2x.exe --sdl-self-test
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
   n3ds-windows:
