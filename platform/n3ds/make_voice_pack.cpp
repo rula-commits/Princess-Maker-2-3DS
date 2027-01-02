@@ -1,13 +1,17 @@
 // Packs recordings of the game's lines into voice.pack, which goes to 3ds/pm2x/.
 //
-//   g++ -O2 -std=gnu++20 make_voice_pack.cpp n3ds_voice.cpp -o make_voice_pack
-//   make_voice_pack list.tsv voice.pack
+//   g++ -O2 -std=gnu++20 make_voice_pack.cpp n3ds_voice.cpp -lopus -o make_voice_pack
+//   (with the package libopus-dev)
+//   make_voice_pack list.tsv voice.pack [bits a second, 16000 if left out]
 //
 // Each line of list.tsv: the Japanese line as the game shows it (Shift-JIS), a tab, and
 // a WAV file (one channel, 16 bits, 24000 samples a second). Lines with the daughter's
 // name or changing numbers are better left out: the small voice reads those.
-// The pack: "PMVP", the count, then key, place and size of each, sorted; then 4-bit sound.
+// The pack: "PMVO", the count, then key, place and size of each, sorted; then the
+// sound as Opus packets of 60 ms, each after its size (2 bytes).
 #include "n3ds_voice.hpp"
+
+#include <opus/opus.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -16,16 +20,20 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <string>
+#include <vector>
 
 int main(int argc, char** argv) {
-    if (argc != 3) { std::cerr << "usage: make_voice_pack list.tsv voice.pack\n"; return 1; }
-    constexpr int moves[8]{-1, -1, -1, -1, 2, 4, 6, 8};
-    int steps[89];
-    for (int i = 0, known[]{7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60,
-        66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544,
-        598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327,
-        3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818,
-        18500, 20350, 22385, 24623, 27086, 29794, 32767}; i < 89; ++i) steps[i] = known[i];
+    if (argc != 3 && argc != 4) { std::cerr << "usage: make_voice_pack list.tsv voice.pack [bits]\n"; return 1; }
+    int error = 0, before = 0;
+    OpusEncoder* encoder = opus_encoder_create(24000, 1, OPUS_APPLICATION_VOIP, &error);
+    if (!encoder) { std::cerr << opus_strerror(error) << "\n"; return 1; }
+    opus_encoder_ctl(encoder, OPUS_SET_BITRATE(argc == 4 ? std::stoi(argv[3]) : 16000));
+    opus_encoder_ctl(encoder, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
+    opus_encoder_ctl(encoder, OPUS_SET_COMPLEXITY(10));
+    opus_encoder_ctl(encoder, OPUS_SET_EXPERT_FRAME_DURATION(OPUS_FRAMESIZE_60_MS));
+    opus_encoder_ctl(encoder, OPUS_GET_LOOKAHEAD(&before)); // the sound comes out this much later
+    constexpr std::size_t kFrame = 1440;
     std::map<std::uint64_t, std::string> sounds;
     std::ifstream list(argv[1], std::ios::binary);
     for (std::string line; std::getline(list, line);) {
@@ -52,27 +60,23 @@ int main(int argc, char** argv) {
         }
         at += 8;
         const std::size_t count = std::min<std::size_t>(size, wav.size() - at) / 2;
+        std::vector<std::int16_t> sound((count + before + kFrame - 1) / kFrame * kFrame);
+        std::memcpy(sound.data(), wav.data() + at, count * 2);
         std::string packed;
-        int value = 0, index = 0, low = 0;
-        for (std::size_t i = 0; i < count; ++i) {
-            std::int16_t wanted;
-            std::memcpy(&wanted, wav.data() + at + i * 2, 2);
-            const int step = steps[index];
-            int off = wanted - value, code = 0, change = step >> 3;
-            if (off < 0) { code = 8; off = -off; }
-            if (off >= step) { code |= 4; off -= step; change += step; }
-            if (off >= step >> 1) { code |= 2; off -= step >> 1; change += step >> 1; }
-            if (off >= step >> 2) { code |= 1; change += step >> 2; }
-            value = std::clamp(code & 8 ? value - change : value + change, -32768, 32767);
-            index = std::clamp(index + moves[code & 7], 0, 88);
-            if (i & 1) packed += static_cast<char>(low | code << 4); else low = code;
+        opus_encoder_ctl(encoder, OPUS_RESET_STATE);
+        for (std::size_t i = 0; i < sound.size(); i += kFrame) {
+            unsigned char packet[1500];
+            const int length = opus_encode(encoder, sound.data() + i, kFrame, packet, sizeof packet);
+            if (length <= 0) { std::cerr << opus_strerror(length) << "\n"; return 1; }
+            packed += static_cast<char>(length & 255);
+            packed += static_cast<char>(length >> 8);
+            packed.append(reinterpret_cast<const char*>(packet), length);
         }
-        if (count & 1) packed += static_cast<char>(low);
         sounds.try_emplace(n3dsVoiceKey(line.substr(0, tab)), std::move(packed));
     }
     std::ofstream out(argv[2], std::ios::binary);
     const auto count = static_cast<std::uint32_t>(sounds.size());
-    out.write("PMVP", 4);
+    out.write("PMVO", 4);
     out.write(reinterpret_cast<const char*>(&count), 4);
     std::uint32_t place = 8 + count * 16;
     for (const auto& [key, sound] : sounds) {

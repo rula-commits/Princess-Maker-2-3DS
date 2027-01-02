@@ -5,10 +5,12 @@
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <iterator>
 
 #ifdef __3DS__
 #include <3ds.h>
 #include "n3ds_voice_speech.hpp"
+#include "../../third_party/opus/include/opus.h"
 extern "C" const std::uint8_t gVoiceWordData[], gVoiceWordDataEnd[], gVoiceSoundData[], gVoiceSoundDataEnd[];
 bool n3dsSoundUp();
 #endif
@@ -94,38 +96,41 @@ bool pause(unsigned turn, int samples) {
     for (; samples > 0; samples -= 240) if (!play(turn, silence, std::min(samples, 240))) return false;
     return true;
 }
-// A recording: 4 bits a sample (IMA ADPCM), straight from the SD card.
+// A recording: Opus, straight from the SD card. Each packet follows its size (2 bytes).
+OpusDecoder* gOpus = nullptr;
 bool recording(unsigned turn, const std::string& line) {
     const auto key = n3dsVoiceKey(line);
     const auto it = std::lower_bound(gPack.begin(), gPack.end(), key,
                                      [](const Recording& r, std::uint64_t k) { return r.key < k; });
-    if (it == gPack.end() || it->key != key || std::fseek(gPackFile, it->at, SEEK_SET) != 0) return false;
-    static constexpr std::int16_t steps[89]{7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41,
-        45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408,
-        449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749,
-        3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
-        15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767};
-    static constexpr int moves[8]{-1, -1, -1, -1, 2, 4, 6, 8};
-    static std::uint8_t packed[4096];
-    std::int16_t out[256];
-    int value = 0, index = 0, filled = 0;
-    for (std::uint32_t left = it->size; left > 0;) {
-        const auto got = std::fread(packed, 1, std::min<std::uint32_t>(left, sizeof packed), gPackFile);
-        if (got == 0) break;
-        left -= got;
-        for (std::size_t i = 0; i < got * 2; ++i) {
-            const int code = i & 1 ? packed[i / 2] >> 4 : packed[i / 2] & 15, step = steps[index];
-            int change = step >> 3;
-            if (code & 1) change += step >> 2;
-            if (code & 2) change += step >> 1;
-            if (code & 4) change += step;
-            value = std::clamp(code & 8 ? value - change : value + change, -32768, 32767);
-            index = std::clamp(index + moves[code & 7], 0, 88);
-            out[filled++] = static_cast<std::int16_t>(value);
-            if (filled == 256) { if (!play(turn, out, filled)) return true; filled = 0; }
-        }
+    if (it == gPack.end() || it->key != key || it->size > 400000) return false;
+    if (!gOpus) gOpus = opus_decoder_create(kRate, 1, nullptr);
+    if (!gOpus || std::fseek(gPackFile, it->at, SEEK_SET) != 0) return false;
+    static std::vector<std::uint8_t> packed;
+    static std::int16_t out[kRate * 60 / 1000];
+    packed.resize(it->size);
+    if (std::fread(packed.data(), 1, packed.size(), gPackFile) != packed.size()) return false;
+    opus_decoder_ctl(gOpus, OPUS_RESET_STATE);
+    const u64 begun = svcGetSystemTick();
+    u64 waited = 0;
+    int samples = 0;
+    for (std::size_t at = 0; at + 2 <= packed.size();) {
+        const std::size_t size = packed[at] | packed[at + 1] << 8;
+        at += 2;
+        if (size == 0 || at + size > packed.size()) break;
+        const int count = opus_decode(gOpus, packed.data() + at, static_cast<int>(size), out,
+                                      static_cast<int>(std::size(out)), 0);
+        at += size;
+        if (count <= 0) break;
+        samples += count;
+        const u64 ready = svcGetSystemTick();
+        const bool more = play(turn, out, count);
+        waited += svcGetSystemTick() - ready;
+        if (!more) return true;
     }
-    play(turn, out, filled);
+    static int notes = 0; // how fast it is, for log.txt
+    if (++notes <= 12)
+        std::fprintf(stderr, "voice: %d ms recorded, unpacked in %d ms\n", samples * 1000 / kRate,
+                     int((svcGetSystemTick() - begun - waited) / CPU_TICKS_PER_MSEC));
     return true;
 }
 void speaker(void*) {
@@ -218,9 +223,11 @@ void n3dsVoiceOpen(const std::string& folder) {
     }
     gPackFile = std::fopen((folder + "/voice.pack").c_str(), "rb");
     std::uint32_t head[2]{};
-    if (gPackFile && std::fread(head, 4, 2, gPackFile) == 2 && std::memcmp(head, "PMVP", 4) == 0 && head[1] < 100000) {
+    if (gPackFile && std::fread(head, 4, 2, gPackFile) == 2 && std::memcmp(head, "PMVO", 4) == 0 && head[1] < 100000) {
         gPack.resize(head[1]);
         if (std::fread(gPack.data(), sizeof(Recording), head[1], gPackFile) != head[1]) gPack.clear();
+    } else if (gPackFile) {
+        std::fprintf(stderr, "voice: this voice.pack is of an older kind, or damaged\n");
     }
     std::fprintf(stderr, "voice: %s, %u recordings\n", gOn ? "on" : "off", unsigned(gPack.size()));
 }

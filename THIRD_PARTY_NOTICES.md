@@ -27,6 +27,8 @@ PC-98 hardware behavior and format research is described in the relevant source 
   hts_engine API (HTS Working Group, Nagoya Institute of Technology), modified BSD
   licence, see `COPYING` there. Changed for the 3DS: single precision, no files, no
   sound card, 24 kHz output.
+- `third_party/opus`: the decoding half of Opus 1.4 (Xiph.Org and others), BSD licence, see
+  `COPYING` there. Unchanged.
 - `voice_mei.htsvoice`: the voice "Mei" (normal) by the MMDAgent Project Team, Nagoya
   Institute of Technology, Creative Commons Attribution 3.0, see `voice_mei.LICENSE`.
 - `voice_words.dic`: words, readings and accents from the dictionary of pyopenjtalk-plus
