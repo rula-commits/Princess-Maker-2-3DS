@@ -11,7 +11,7 @@ This is an unofficial engine reconstruction. It is not a standalone copy of the 
 ## New Nintendo 3DS
 
 This fork adds an unofficial New Nintendo 3DS version with touch menus, achievements
-and English text on the bottom screen. See [platform/n3ds/README.md](platform/n3ds/README.md).
+and English text on the bottom screen, and a voice that reads the Japanese text aloud. See [platform/n3ds/README.md](platform/n3ds/README.md).
 You need your own copy of the Japanese PC-98 game; no game data is included.
 
 ## Features and status

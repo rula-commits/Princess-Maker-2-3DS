@@ -23,6 +23,8 @@ struct N3dsMenuItem {
     int group{};            // birthdays: which month
     bool enabled{true};
     bool selected{};
+    std::string spokenEffect; // the game's own words for effect
+    std::string said;       // for the voice, where it is more than the Japanese
 };
 struct N3dsMenu {
     std::vector<N3dsMenuItem> items; // empty: no menu, show the game picture
@@ -33,6 +35,9 @@ struct N3dsMenu {
     bool slots{};           // the ten saves
     bool skip{};            // no items: a "skip the opening" button under the picture
     bool notice{};          // a message from the save screen: one big button
+    std::vector<std::string> said;       // for the voice: the text on show, line by line
+    std::vector<std::string> saidStats;  // the same for a whole page of values
+    std::string asked;      // the same for a question that only the English has
     std::string story;      // English for the text on show, one line each
     std::vector<std::pair<std::string, std::string>> stats; // status windows, in English
     int sceneX{}, sceneY{}, sceneW{}, sceneH{}; // the window of a job's or lesson's

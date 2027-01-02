@@ -14,12 +14,18 @@
 #include <deque>
 
 #include "n3ds_frame.hpp"
+#include "n3ds_letters.hpp"
 #include "n3ds_menu.hpp"
+#include "n3ds_voice.hpp"
 #include "pm2/sdl2_compat.hpp"
 
 struct SDL_Window { int unused; };
 struct SDL_Renderer { int unused; };
 struct SDL_Texture { int unused; };
+
+extern "C" const u8 gSmallLetters[];
+__asm__(".section .rodata\n.balign 4\n.global gSmallLetters\ngSmallLetters:\n"
+        ".incbin \"platform/n3ds/letters.bin\"\n.balign 4\n.text\n");
 
 namespace {
 constexpr int kFrameW = 640, kFrameH = 480, kPictureY = 40, kPictureH = 400;
@@ -30,9 +36,11 @@ SDL_Renderer gRenderer;
 SDL_Texture gTextureHandle;
 char gError[160] = "";
 
-C3D_Tex gTex, gMenuTex;
+C3D_Tex gTex, gMenuTex, gLetterTex;
 u32* gStaging = nullptr;
 u32* gMenuStaging = nullptr;
+u32* gLetterStaging = nullptr; // sharp letters for the top screen; none: too little memory
+constexpr int kLetterTexW = 1024, kLetterTexH = 256;
 constexpr int kMenuTexW = 512, kMenuTexH = 256;
 C3D_RenderTarget* gTop = nullptr;
 C3D_RenderTarget* gBottom = nullptr;
@@ -329,6 +337,29 @@ void drawWhole(float dstX, float dstY, float dstW, float dstH) {
     blendWith(GPU_BLEND_ADD, GPU_ONE_MINUS_SRC_ALPHA);
 }
 
+// Dot for dot on the 800-dot screen.
+void drawLetters() {
+    constexpr Tex3DS_SubTexture sub{kLettersW, kLettersH, 0.0F, 1.0F,
+        float(kLettersW) / kLetterTexW, 1.0F - float(kLettersH) / kLetterTexH};
+    C2D_DrawImageAt(C2D_Image{&gLetterTex, &sub}, 8, 0, 0.0F, nullptr, 0.5F, 1.0F);
+}
+void paintLetters(const void* pixels, int firstRow, int endRow) {
+    static std::vector<std::uint32_t> layer;
+    if (!gLetterStaging ||
+        !n3dsLettersPaint(static_cast<const u8*>(pixels), firstRow, endRow, layer)) return;
+    for (int y = 0; y < kLettersH; ++y)
+        for (int x = 0; x < kLettersW; ++x)
+            gLetterStaging[y * kLetterTexW + x] = __builtin_bswap32(layer[y * kLettersW + x]);
+    GSPGPU_FlushDataCache(gLetterStaging, kLetterTexW * kLettersH * 4);
+    C3D_SyncDisplayTransfer(
+        gLetterStaging, GX_BUFFER_DIM(kLetterTexW, kLetterTexH), static_cast<u32*>(gLetterTex.data),
+        GX_BUFFER_DIM(kLetterTexW, kLetterTexH),
+        GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(1) | GX_TRANSFER_RAW_COPY(0) |
+            GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) |
+            GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGBA8) |
+            GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO));
+}
+
 void drawMenu(float x, float y, float w, float h) {
     const Tex3DS_SubTexture sub{
         static_cast<u16>(w), static_cast<u16>(h), x / kMenuTexW, 1.0F - y / kMenuTexH,
@@ -485,12 +516,27 @@ SDL_Texture* SDL_CreateTexture(SDL_Renderer*, Uint32, int, int, int) {
     std::memset(gMenuStaging, 0, kMenuTexW * kMenuTexH * 4);
     C3D_TexSetFilter(&gMenuTex, GPU_NEAREST, GPU_NEAREST);
     std::memset(gStaging, 0, kTexW * kTexH * 4);
+    gLetterStaging = static_cast<u32*>(linearAlloc(kLetterTexW * kLetterTexH * 4));
+    if (gLetterStaging && !C3D_TexInit(&gLetterTex, kLetterTexW, kLetterTexH, GPU_RGBA8)) {
+        linearFree(gLetterStaging);
+        gLetterStaging = nullptr;
+    }
+    if (gLetterStaging) {
+        std::memset(gLetterStaging, 0, kLetterTexW * kLetterTexH * 4);
+        C3D_TexSetFilter(&gLetterTex, GPU_NEAREST, GPU_NEAREST);
+        n3dsLettersStart(gSmallLetters);
+    }
     C3D_TexSetFilter(&gTex, GPU_LINEAR, GPU_LINEAR);
     return &gTextureHandle;
 }
 void SDL_DestroyTexture(SDL_Texture*) {
     C3D_TexDelete(&gTex);
     C3D_TexDelete(&gMenuTex);
+    if (gLetterStaging) {
+        C3D_TexDelete(&gLetterTex);
+        linearFree(gLetterStaging);
+        gLetterStaging = nullptr;
+    }
     linearFree(gStaging);
     linearFree(gMenuStaging);
     gStaging = nullptr;
@@ -506,6 +552,7 @@ int SDL_UpdateTexture(SDL_Texture*, const SDL_Rect*, const void* pixels, int pit
     gRowsFirst = 0;
     gRowsEnd = kFrameH;
     if (firstRow >= endRow) return 0;
+    paintLetters(pixels, firstRow, endRow);
     for (int y = firstRow; y < endRow; ++y) {
         const auto* from = reinterpret_cast<const u32*>(
             static_cast<const u8*>(pixels) + y * pitch);
@@ -555,6 +602,7 @@ void SDL_RenderPresent(SDL_Renderer*) {
         drawPart(x, y, 400, 240, 0, 0, 400, 240);
     } else {
         drawWhole(8, 0, 384, 240);
+        if (gSharp && gLetterStaging && n3dsLettersAny()) drawLetters();
     }
     if (gBannerShown) {
         constexpr Tex3DS_SubTexture sub{
@@ -636,6 +684,7 @@ SDL_AudioDeviceID SDL_OpenAudioDevice(const char*, int, const SDL_AudioSpec* wan
 }
 void SDL_CloseAudioDevice(SDL_AudioDeviceID) {
     if (!gAudioUp) return;
+    n3dsVoiceClose();
     ndspChnWaveBufClear(0);
     ndspChnWaveBufClear(1);
     ndspExit();
@@ -672,6 +721,7 @@ void SDL_ClearQueuedAudio(SDL_AudioDeviceID) {
 }
 }
 
+bool n3dsSoundUp() { return gAudioUp; }
 // Sound synthesis runs on the New 3DS's extra core so that it neither slows
 // the game nor stutters with it; older models fall back to sharing a core.
 void* n3dsStartAudioThread(void (*entry)(void*), void* argument) {

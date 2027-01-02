@@ -1,4 +1,5 @@
 #include "n3ds_menu.hpp"
+#include "n3ds_voice.hpp"
 
 #include <algorithm>
 #include <array>
@@ -19,8 +20,9 @@
 #include "pm2/ui_layout_registry.hpp"
 
 namespace {
+extern std::vector<std::string> gSaid;
 std::string readStory(const pm2::RetailSession& retail);
-std::vector<std::pair<std::string, std::string>> readStats(const pm2::PM2GameStateView& view);
+std::vector<std::pair<std::string, std::string>> readStats(const pm2::PM2GameStateView& view, std::vector<std::string>* said);
 }
 namespace {
 #include "menu_english.inc"
@@ -67,6 +69,8 @@ constexpr const char* kRomaji[60] = {
     "ma", "mi", "mu", "me", "mo", "ya", "-ya", "yu", "-yu", "yo", "ra", "ri", "ru", "re", "ro",
     "wa", "n", "-yo", "h>p", "k>g", "-tt", "o", "long", "star", "!", "-a", "-i", "-u", "-e", "-o"};
 constexpr char kMenuWord[] = "\x83\x81\x83\x6a\x83\x85\x81\x5b"; // menu
+constexpr const char* kVoiceIsOn = "\x89\xb9\x90\xba\x83\x49\x83\x93";
+constexpr const char* kVoiceWord = "\x90\xba";
 constexpr char kMainTitle[] = "\x83\x81\x83\x43\x83\x93\x83\x81\x83\x6a\x83\x85\x81\x5b";
 constexpr char kRemoveWeapon[] = "\x95\x90\x8a\xed\x8a\x4f\x82\xb7";
 constexpr char kRemoveArmor[] = "\x96\x68\x8b\xef\x8a\x4f\x82\xb7";
@@ -91,7 +95,7 @@ constexpr char kChoose[] = "\x91\x49\x91\xf0";               // choose
 struct Box { int x, y, w, h; bool has(int px, int py) const {
     return px >= x && py >= y && px < x + w && py < y + h; } };
 enum class Act { Item, Full, Back, Previous, Next, Reopen, Month, MonthBack,
-                 Awards, AwardGroup, AwardsBack, Skip };
+                 Awards, AwardGroup, AwardsBack, Skip, Voice };
 struct Button { Box box; Act act; int item; };
 
 N3dsMenu gMenu;
@@ -103,6 +107,7 @@ unsigned gNumber = 0;   // of the page of buttons on show
 int gTop = 240;         // see n3dsOverlayTop
 bool gSkip = false;     // skipping the opening
 int gPressed = -1;
+int gArmed = -1;          // this button was read out; the next tap chooses it
 int gPage = 0;              // our own pages of six shop cards
 bool gOpenLastPage = false; // after going back to the game's previous page
 constexpr int kCardsPerPage = 6;
@@ -503,7 +508,10 @@ void build() {
     gButtons.push_back({{4, kBarY, 118, kBarH}, Act::Full, 0});
     if (gPage > 0 || gMenu.previousX >= 0) gButtons.push_back({{126, kBarY, 32, kBarH}, Act::Previous, 0});
     if (gPage + 1 < pages() || gMenu.nextX >= 0) gButtons.push_back({{162, kBarY, 32, kBarH}, Act::Next, 0});
-    if (gMenu.mainMenu) gButtons.push_back({{126, kBarY, 190, kBarH}, Act::Awards, 0});
+    if (gMenu.mainMenu) {
+        gButtons.push_back({{126, kBarY, 190, kBarH}, Act::Awards, 0});
+        gButtons.push_back({{228, 1, 88, 21}, Act::Voice, 0});
+    }
     if (gMenu.canGoBack) gButtons.push_back({{198, kBarY, 118, kBarH}, Act::Back, 0});
 }
 
@@ -527,7 +535,7 @@ void paint() {
         switch (button.act) {
         case Act::Item: {
             const auto& item = gMenu.items[button.item];
-            const bool lit = item.selected || pressed;
+            const bool lit = (gArmed >= 0 ? button.item == gArmed : item.selected) || pressed;
             if (gMenu.keys && button.item < 60) { // one letter and its sound
                 fill(button.box, pressed ? kGold : item.selected ? kWhite : kCloth);
                 frame(button.box, kGoldDark);
@@ -537,7 +545,7 @@ void paint() {
                 break;
             }
             if (gMenu.keys) { side(item.japanese.c_str(), item.english.c_str()); break; }
-            panel(button.box, item.selected, pressed);
+            panel(button.box, lit && !pressed, pressed);
             if (!lit)
                 for (const int sx : {button.box.x + 4, button.box.x + button.box.w - 6})
                     for (const int sy : {button.box.y + 4, button.box.y + button.box.h - 6})
@@ -579,6 +587,13 @@ void paint() {
             break;
         }
         case Act::Back: side(kBack, "Back"); break;
+        case Act::Voice: {
+            panel(button.box, n3dsVoiceOn(), pressed);
+            const bool dark = pressed || n3dsVoiceOn();
+            wide(button.box.x + 6, button.box.y + 3, kVoiceWord, dark ? kBlack : kWhite);
+            small(button.box.x + 27, button.box.y + 5, n3dsVoiceOn() ? "Voice on" : "Voice off", dark ? kClothDark : kSoft);
+            break;
+        }
         case Act::Skip: side(kSkip, gSkip ? "Skipping..." : "Skip opening"); break;
         case Act::Reopen: side(kMenuWord, "Menu"); break;
         case Act::Previous:
@@ -594,6 +609,58 @@ void paint() {
     }
 }
 
+// ---- the voice ----------------------------------------------------------
+constexpr const char* kGoldWord = "\x83\x53\x81\x5b\x83\x8b\x83\x68";
+std::vector<std::string> saidOf(const N3dsMenuItem& item) {
+    std::vector<std::string> lines{item.said.empty() ? item.japanese : item.said};
+    if (!item.spokenEffect.empty()) lines.push_back(item.spokenEffect);
+    if (item.said.empty() && !item.price.empty()) // "70G"
+        lines.push_back(item.price.substr(0, item.price.size() - 1) + kGoldWord);
+    return lines;
+}
+// The questions that this screen asks itself, in Japanese.
+std::string askedFor(const N3dsMenu& menu) {
+    static constexpr struct { const char *english, *japanese; } kAsked[] = {
+        {"Your family name", "\x96\xbc\x8e\x9a\x82\xf0\x93\xfc\x97\xcd\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Your daughter's name", "\x96\xba\x82\xcc\x96\xbc\x91\x4f\x82\xf0\x93\xfc\x97\xcd\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Your daughter's birthday", "\x96\xba\x82\xcc\x92\x61\x90\xb6\x93\xfa\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"How old", "\x82\xa0\x82\xc8\x82\xbd\x82\xcc\x94\x4e\x97\xee\x82\xf0\x93\xfc\x97\xcd\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Your birthday", "\x82\xa0\x82\xc8\x82\xbd\x82\xcc\x92\x61\x90\xb6\x93\xfa\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Your daughter's blood", "\x96\xba\x82\xcc\x8c\x8c\x89\x74\x8c\x5e\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Save game", "\x83\x5a\x81\x5b\x83\x75\x82\xb7\x82\xe9\x8f\xea\x8f\x8a\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Load game", "\x83\x8d\x81\x5b\x83\x68\x82\xb7\x82\xe9\x83\x66\x81\x5b\x83\x5e\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+        {"Choose a slot", "\x8f\xea\x8f\x8a\x82\xf0\x91\x49\x82\xf1\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2"},
+    };
+    for (const auto& entry : kAsked)
+        if (menu.question.rfind(entry.english, 0) == 0) return entry.japanese;
+    return {};
+}
+// A button that is worth reading before it does something: not single letters.
+bool readFirst() {
+    return n3dsVoiceOn() && !gAwards && !gMenu.keys && !gMenu.numbers && !gMenu.months && !gMenu.notice;
+}
+void speakChanges(const N3dsMenu& before, bool newList, int focusBefore, int focusNow) {
+    std::vector<std::string> lines;
+    auto when = VoiceWhen::Now;
+    if (gMenu.saidStats != before.saidStats) lines = gMenu.saidStats;
+    if (gMenu.said != before.said) {
+        std::size_t known = 0; // more lines in the same window: only the new ones
+        while (known < before.said.size() && known < gMenu.said.size() && before.said[known] == gMenu.said[known]) ++known;
+        if (known < before.said.size()) known = 0;
+        else if (known > 0) when = VoiceWhen::After;
+        lines.insert(lines.end(), gMenu.said.begin() + known, gMenu.said.end());
+        // The days of a job go by faster than they can be read: the newest will do.
+        if (gMenu.sceneW > 0 && before.sceneW > 0) when = VoiceWhen::Latest;
+    }
+    if (newList && !gMenu.items.empty()) {
+        if (!gMenu.asked.empty()) lines.push_back(gMenu.asked);
+        else if (gMenu.mainMenu && lines.empty()) lines.push_back(kMainTitle);
+    } else if (!newList && focusNow >= 0 && focusNow != focusBefore && focusNow != gArmed && readFirst() &&
+               focusNow < static_cast<int>(gMenu.items.size()) && lines.empty())
+        lines = saidOf(gMenu.items[focusNow]); // moved there with the D-pad
+    n3dsVoiceSay(lines, when);
+}
+
 std::string trimmed(const std::string& text) {
     const auto first = text.find_first_not_of(' ');
     if (first == std::string::npos) return {};
@@ -601,7 +668,7 @@ std::string trimmed(const std::string& text) {
 }
 bool same(const N3dsMenu& a, const N3dsMenu& b) {
     if (a.items.size() != b.items.size() || a.canGoBack != b.canGoBack || a.mainMenu != b.mainMenu || a.cards != b.cards || a.keys != b.keys || a.months != b.months ||
-        a.sceneW != b.sceneW || a.sceneX != b.sceneX || a.skip != b.skip || a.story != b.story || a.stats != b.stats || a.numbers != b.numbers || a.slots != b.slots || a.notice != b.notice || a.question != b.question || a.typed != b.typed || a.firstId != b.firstId ||
+        a.sceneW != b.sceneW || a.said != b.said || a.saidStats != b.saidStats || a.sceneX != b.sceneX || a.skip != b.skip || a.story != b.story || a.stats != b.stats || a.numbers != b.numbers || a.slots != b.slots || a.notice != b.notice || a.question != b.question || a.typed != b.typed || a.firstId != b.firstId ||
         a.backIsRightClick != b.backIsRightClick || a.backX != b.backX || a.backY != b.backY ||
         a.previousX != b.previousX || a.nextX != b.nextX) return false;
     for (std::size_t i = 0; i < a.items.size(); ++i) {
@@ -729,10 +796,13 @@ N3dsMenu n3dsReadMenu(const pm2::PM2GameStateView& view,
             N3dsMenuItem item;
             if (slot.year != 0) {
                 item.japanese = slotName(slot.nameBuffer);
+                item.said = item.japanese + "\x81\x43" + std::to_string(slot.year) + "\x94\x4e" +
+                            std::to_string(slot.month) + "\x8c\x8e" + std::to_string(slot.day) + "\x93\xfa";
                 if (slot.month >= 1 && slot.month <= 12 && slot.weekday >= 0 && slot.weekday < 7)
                     item.english = std::string(kDays[slot.weekday]) + " " + std::to_string(slot.day) +
                         " " + kMonths[slot.month - 1] + " " + std::to_string(slot.year);
             }
+            if (slot.year == 0) item.said = "\x8b\xf3\x82\xab";
             item.frameX = middleX(target.bounds);
             item.frameY = middleY(target.bounds);
             item.selected = target.semantic_id == focusedId;
@@ -828,6 +898,7 @@ N3dsMenu n3dsReadMenu(const pm2::PM2GameStateView& view,
                 item.price = std::to_string(view.pendingOptionGold[id]) + "G";
             if (menu.cards && id < static_cast<int>(view.pendingOptionExtra.size()))
                 item.effect = n3dsEffectFor(view.pendingOptionExtra[id]);
+            if (!item.effect.empty()) item.spokenEffect = view.pendingOptionExtra[id];
             item.frameX = middleX(target.bounds);
             item.frameY = middleY(target.bounds);
             item.enabled = target.enabled;
@@ -879,16 +950,21 @@ void n3dsShowMenu(N3dsMenu menu, const pm2::Pc98GlyphAtlas* glyphs) {
     if (!menu.months || menu.question != gMenu.question) gMonth = -1;
     if (!menu.mainMenu && gAwards) gAwards = false;
     const int before = newList ? -1 : focus(gMenu), now = focus(menu);
+    const N3dsMenu previous = std::move(gMenu);
     gMenu = std::move(menu);
     if (newList) {
         ++gNumber;
+        gArmed = -1;
         gPage = gOpenLastPage ? pages() - 1 : 0;
         gOpenLastPage = false;
     }
     if (gMenu.cards && now >= 0 && now != before) gPage = now / kCardsPerPage;
+    const int armed = gArmed;
+    if (now >= 0 && now != before) gArmed = now == gArmed ? gArmed : -1; // the D-pad took over
     gPage = std::clamp(gPage, 0, pages() - 1);
     gGlyphs = glyphs;
     gDirty = true;
+    speakChanges(previous, newList, before, now == armed ? before : now);
 }
 void n3dsShowMenu(const pm2::RetailSession* retail, int focusedId,
                   const pm2::PresentationInputViewport& viewport,
@@ -911,8 +987,11 @@ void n3dsShowMenu(const pm2::RetailSession* retail, int focusedId,
         menu = n3dsReadMenu(view, retail->screenContext(), viewport, focusedId,
             runtime.variable("FLAG_LEFT_BOTTON_DISABLE") != 0, saving);
         menu.story = readStory(*retail);
-        menu.stats = readStats(view);
+        menu.said = gSaid;
+        menu.asked = askedFor(menu);
+        menu.stats = readStats(view, &menu.saidStats);
         if (menu.stats.size() < 10) { // a small window: one line above the text
+            menu.saidStats.clear();
             std::string line;
             for (const auto& [name, value] : menu.stats) {
                 const auto part = name == " " ? value : name + (value.empty() ? "" : " " + value);
@@ -957,6 +1036,11 @@ N3dsMenuClick n3dsMenuPress(int x, int y) {
         switch (button.act) {
         case Act::Item: {
             const auto& item = gMenu.items[button.item];
+            if (readFirst() && gArmed != button.item) { // the first tap only reads it
+                gArmed = button.item;
+                n3dsVoiceSay(saidOf(item), VoiceWhen::Now);
+                return {};
+            }
             return {item.enabled, false, item.frameX, item.frameY};
         }
         case Act::Full: gFull = true; gPressed = -1; ++gNumber; return {};
@@ -964,6 +1048,10 @@ N3dsMenuClick n3dsMenuPress(int x, int y) {
         case Act::Back: return {true, gMenu.backIsRightClick, gMenu.backX, gMenu.backY};
         case Act::Month: gMonth = button.item; gPressed = -1; ++gNumber; return {};
         case Act::MonthBack: gMonth = -1; gPressed = -1; ++gNumber; return {};
+        case Act::Voice:
+            n3dsVoiceSwitch();
+            n3dsVoiceSay({kVoiceIsOn}, VoiceWhen::Now); // silent when it is off now
+            return {};
         case Act::Skip: n3dsSkipPress(); return {};
         case Act::Awards: gAwards = true; gAwardGroup = -1; gPressed = -1; ++gNumber; return {};
         case Act::AwardGroup: gAwardGroup = button.item; gAwardPage = 0; gPressed = -1; ++gNumber; return {};
@@ -1129,7 +1217,7 @@ void noteLine(const std::string& program, std::string line, const std::string& d
     if (++gNotesWaiting >= 12) n3dsStoryNotesSave();
 }
 using Stats = std::vector<std::pair<std::string, std::string>>;
-Stats readStats(const pm2::PM2GameStateView& view) {
+Stats readStats(const pm2::PM2GameStateView& view, std::vector<std::string>* said) {
     Stats stats;
     if (!view.graph.pageOpen) return stats;
     for (const auto& window : view.graph.wids) {
@@ -1137,23 +1225,28 @@ Stats readStats(const pm2::PM2GameStateView& view) {
         int row = -1;
         for (const auto& record : window.records) {
             ++row;
-            std::string label = trimmed(record.label), value;
+            std::string label = trimmed(record.label), value, spoken; // spoken: in Japanese
             while (label.rfind("\x81\x40", 0) == 0) label.erase(0, 2); // wide space
             auto english = n3dsEnglishFor(label);
             if (window.kind == 10) { // equipment: what it is, then its name
                 value = english;
-                english = n3dsEnglishFor(trimmed(record.itemText));
+                spoken = label;
+                label = trimmed(record.itemText);
+                english = n3dsEnglishFor(label);
                 if (value.empty()) continue;
             }
             if (english.empty()) continue;
-            if (window.kind == 6) value = plain(trimmed(record.valueText));
+            if (window.kind == 6) value = plain(spoken = trimmed(record.valueText));
             else if (window.kind == 7) {
                 if (row > 1) continue; // height and weight
                 char text[24];
                 std::snprintf(text, sizeof text, "%d.%d %s", record.value / 100, record.value / 10 % 10, row ? "kg" : "cm");
                 value = text;
-            } else if (window.kind == 11) value = std::to_string(record.value) + "G";
+                spoken = std::to_string(record.value / 100) + "." + std::to_string(record.value / 10 % 10) +
+                         (row ? "\x83\x4c\x83\x8d" : "\x83\x5a\x83\x93\x83\x60");
+            } else if (window.kind == 11) value = std::to_string(record.value) + "G", spoken = std::to_string(record.value) + "\x83\x53\x81\x5b\x83\x8b\x83\x68";
             else if (window.kind != 10 && !(window.kind == 8 && row > 2)) value = std::to_string(record.value);
+            if (said) said->push_back(label + "\x81\x43" + (spoken.empty() ? value : spoken));
             if (smallWidth(english) + smallWidth(value) > 142) { // two lines
                 stats.emplace_back(english.substr(0, 24), "");
                 english = " ";
@@ -1220,14 +1313,31 @@ const char* readScroll(const pm2::PmBasicRuntime& runtime) {
            "With heaven's command,\n"
            "he goes to strike down the earth.";
 }
+std::vector<std::string> gSaid; // what readStory() read, in Japanese
 std::string readStory(const pm2::RetailSession& retail) {
     static std::string lastText, lastEnglish, lastProgram;
     static bool lastDone = false;
     const auto& view = retail.view();
     if (view.currentProgram.rfind("EEGIR", 0) == 0 || view.currentProgram == "EEWORK.TXT" ||
-        view.currentProgram == "EESTAF.TXT") return readLetter(retail);
+        view.currentProgram == "EESTAF.TXT") {
+        lastText.clear();
+        const auto page = readLetter(retail);
+        // Her letter as one text: its lines end anywhere. Not the credits.
+        static std::string letter;
+        auto text = view.currentProgram == "EESTAF.TXT" ? std::string{} :
+                    retail.session().runtime().stringVariable("PM2_EDTX_TEXT");
+        if (page.find("ot translated") != std::string::npos) text.clear();
+        if (text != letter) {
+            letter = text;
+            std::string whole;
+            for (const char c : text) if (static_cast<unsigned char>(c) >= ' ') whole += c;
+            gSaid.clear();
+            if (!whole.empty()) gSaid.push_back(whole);
+        }
+        return page;
+    }
     if (view.currentProgram == "OPENING.TXT")
-        if (const char* scroll = readScroll(retail.session().runtime())) return scroll;
+        if (const char* scroll = readScroll(retail.session().runtime())) { gSaid.clear(); return scroll; }
     const int window = view.text.currentWindow;
     std::string text;
     if (window >= 1 && window < static_cast<int>(view.text.wids.size()) && window != 4 &&
@@ -1253,6 +1363,7 @@ std::string readStory(const pm2::RetailSession& retail) {
     lastText = text;
     lastDone = done;
     lastEnglish.clear();
+    gSaid.clear();
     for (std::size_t from = 0; from < text.size();) {
         const auto end = text.find("\r\n", from);
         const auto line = text.substr(from, end == std::string::npos ? end : end - from);
@@ -1262,6 +1373,8 @@ std::string readStory(const pm2::RetailSession& retail) {
             continue;
         }
         const auto english = n3dsStoryFor(line, view.daughterName, view.familyName);
+        // Lines that are left out of the English are not read out either.
+        if (!english.empty() && english[0] != '(' && (end != std::string::npos || done)) gSaid.push_back(line);
         if (!english.empty()) lastEnglish += (lastEnglish.empty() ? "" : "\n") + english;
         else if (end != std::string::npos || done)
             noteLine(view.currentProgram, line, view.daughterName, view.familyName);

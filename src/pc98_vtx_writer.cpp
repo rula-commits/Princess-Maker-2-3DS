@@ -13,6 +13,7 @@ namespace pm2 {
 namespace {
 
 struct PreparedGlyph {
+    Pc98GlyphKey key{};
     const Pc98GlyphBitmap* bitmap{};
     std::vector<std::uint8_t> fuchi;
     int width{};
@@ -108,6 +109,7 @@ bool prepareGlyphs(const Pc98GlyphAtlas& atlas,
             return false;
         }
         PreparedGlyph prepared;
+        prepared.key = token.glyph;
         prepared.bitmap = &bitmap;
         prepared.width = scaledWidth(bitmap.width, style.sizeMode);
         prepared.height = scaledHeight(bitmap.height, style.sizeMode);
@@ -419,7 +421,15 @@ Pc98VtxRasterResult rasterizeVisibleImpl(
         if (operation.kind == RasterOp::Kind::Scroll) {
             scrollRows(read, write, clipLeft, clipTop, clipRight, clipBottom,
                        static_cast<int>(operation.y), layout.backgroundStyle);
+            if (pc98TextScrolled && targetWidth == 640)
+                pc98TextScrolled(static_cast<int>(clipLeft), static_cast<int>(clipTop),
+                                 static_cast<int>(clipRight), static_cast<int>(clipBottom),
+                                 static_cast<int>(operation.y));
         } else {
+            if (pc98LetterDrawn && targetWidth == 640 && style.sizeMode == 0)
+                pc98LetterDrawn(glyphs[operation.glyphIndex].key, *glyphs[operation.glyphIndex].bitmap,
+                                static_cast<int>(operation.x), static_cast<int>(operation.y),
+                                style.thickenSmall && style.mode != Pc98VtxWriteMode::Fuchi);
             drawGlyph(write, glyphs[operation.glyphIndex], operation.x,
                       operation.y, style, clipLeft, clipTop, clipRight,
                       clipBottom);

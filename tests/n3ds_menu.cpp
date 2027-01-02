@@ -1,5 +1,6 @@
 // The big buttons must click exactly the option they show.
 #include "../platform/n3ds/n3ds_menu.hpp"
+#include "../platform/n3ds/n3ds_voice.hpp"
 #include "../platform/n3ds/n3ds_awards.hpp"
 #include "../platform/n3ds/n3ds_frame.hpp"
 #include "pm2/new_game_setup.hpp"
@@ -657,8 +658,48 @@ static void freshTap() {
     fs::remove_all(root);
 }
 
+static void voice(const pm2::Pc98GlyphAtlas* glyphs, const std::string& out) {
+    n3dsVoiceSwitch();
+    n3dsShowMenu(N3dsMenu{}, glyphs);
+    n3dsVoiceSay({"-"}, VoiceWhen::Now);
+    pm2::PM2GameStateView view;
+    view.pendingInput = pm2::PendingInputKind::MainMenu;
+    pm2::HostScreenContext context;
+    context.beginRetailSession();
+    n3dsShowMenu(n3dsReadMenu(view, context, kView, 0, false), glyphs);
+    expect(n3dsVoiceLastSaid() == "\x83\x81\x83\x43\x83\x93\x83\x81\x83\x6a\x83\x85\x81\x5b", "the main menu is announced");
+    expect(!n3dsMenuPress(60, 40).valid && n3dsVoiceLastSaid() == "\x83\x58\x83\x50\x83\x57\x83\x85\x81\x5b\x83\x8b", "the first tap reads");
+    n3dsMenuRelease(); save(out, "voice-armed");
+    expect(!n3dsMenuPress(160, 40).valid && n3dsVoiceLastSaid() == "\x83\x58\x83\x65\x81\x5b\x83\x5e\x83\x58", "another button is read");
+    n3dsMenuRelease();
+    expect(n3dsMenuPress(160, 40).valid, "the second tap chooses");
+    n3dsMenuRelease();
+    n3dsShowMenu(n3dsReadMenu(view, context, kView, 1, false), glyphs); // the click moved the focus
+    expect(n3dsVoiceLastSaid() == "\x83\x58\x83\x65\x81\x5b\x83\x5e\x83\x58", "said once");
+    n3dsShowMenu(n3dsReadMenu(view, context, kView, 7, false), glyphs);
+    expect(n3dsVoiceLastSaid() == "\x8e\x9d\x82\xbf\x95\xa8", "the D-pad reads too");
+    N3dsMenu story;
+    story.story = "x"; story.said = {"A"};
+    n3dsShowMenu(story, glyphs);
+    expect(n3dsVoiceLastSaid() == "A", "story");
+    story.said = {"A", "B"};
+    n3dsShowMenu(story, glyphs);
+    expect(n3dsVoiceLastSaid() == "A|B", "a second line waits for the first");
+    story.said = {"C"};
+    n3dsShowMenu(story, glyphs);
+    expect(n3dsVoiceLastSaid() == "C", "the next page does not");
+    n3dsShowMenu(n3dsReadMenu(view, context, kView, 0, false), glyphs);
+    expect(!n3dsMenuPress(270, 10).valid && !n3dsVoiceOn(), "the voice button");
+    n3dsMenuRelease(); save(out, "voice-off");
+    expect(n3dsMenuPress(60, 40).valid, "one tap without the voice");
+    n3dsMenuRelease();
+    n3dsShowMenu(N3dsMenu{}, glyphs);
+    expect(n3dsVoiceKey("\x81\x75\x82\xcd\x82\xa2\x81\x44\x81\x76") == n3dsVoiceKey("\x82\xcd\x82\xa2") &&
+           n3dsVoiceKey("\x82\xcd\x82\xa2") != n3dsVoiceKey("\x82\xa2\x82\xa2\x82\xa6"), "recordings: punctuation does not count");
+}
 int main(int argc, char** argv) {
     try {
+        n3dsVoiceSwitch(); // one tap per button, until voice()
         pm2::Pc98GlyphAtlas glyphs;
         std::string error, out;
         if (argc > 2) { pm2::loadPc98JpnFontBmpFile(argv[1], glyphs, error); out = argv[2]; }
@@ -717,6 +758,7 @@ int main(int argc, char** argv) {
             context.beginRetailSession();
             expect(n3dsReadMenu(view, context, kView, -1, false).items.empty(), "no buttons elsewhere");
         }
+        voice(&glyphs, out);
         std::cout << "menu buttons: " << checks << " checks passed\n";
     } catch (const std::exception& e) { std::cerr << "FAIL " << e.what() << '\n'; return 1; }
     return 0;

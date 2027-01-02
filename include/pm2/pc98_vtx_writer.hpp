@@ -46,6 +46,13 @@ struct Pc98VtxRasterResult {
     std::string diagnostic;
 };
 
+// For a screen with fewer lines than the PC-98: told about every ordinary letter that
+// is drawn on a visible page (16 lines high, x and y of its cell), and about text that
+// scrolls up inside a window. Not set on other systems.
+inline void (*pc98LetterDrawn)(Pc98GlyphKey key, const Pc98GlyphBitmap& glyph, int x, int y,
+                               bool thick) = nullptr;
+inline void (*pc98TextScrolled)(int left, int top, int right, int bottom, int lines) = nullptr;
+
 class Pc98VtxWriter {
 public:
     static Pc98VtxRasterResult rasterizeVisible(

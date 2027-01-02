@@ -22,7 +22,16 @@ PC-98 hardware behavior and format research is described in the relevant source 
 
 ## New Nintendo 3DS version (`platform/n3ds`)
 
-- `small_font.bdf`: from the Shinonome fonts, public domain.
+- `small_font.bdf` and `letters.bin`: from the Shinonome fonts, public domain.
+- `third_party/open_jtalk` and `third_party/hts_engine`: parts of Open JTalk and
+  hts_engine API (HTS Working Group, Nagoya Institute of Technology), modified BSD
+  licence, see `COPYING` there. Changed for the 3DS: single precision, no files, no
+  sound card, 24 kHz output.
+- `voice_mei.htsvoice`: the voice "Mei" (normal) by the MMDAgent Project Team, Nagoya
+  Institute of Technology, Creative Commons Attribution 3.0, see `voice_mei.LICENSE`.
+- `voice_words.dic`: words, readings and accents from the dictionary of pyopenjtalk-plus
+  (NAIST Japanese Dictionary and UniDic, BSD licences, see `voice_words.COPYING`), made
+  smaller and packed by `make_voice_dictionary.py`.
 - `kana_font.inc`: kana from the Misaki font (Num Kadoma), which may be used and
   redistributed freely, modified or not.
 - Built with libctru, citro2d and citro3d (zlib licence) from devkitPro; they are

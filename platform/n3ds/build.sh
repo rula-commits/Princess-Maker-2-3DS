@@ -26,8 +26,8 @@ COMMON="$ARCH -I$HERE -MMD -O2 -mword-relocations -ffunction-sections -fdata-sec
 # newlib's int32_t is "long"; the engine mixes it with int as desktop C++ allows.
 COMMON="$COMMON -U__INT32_TYPE__ -D__INT32_TYPE__=int -U__UINT32_TYPE__ -D__UINT32_TYPE__=unsigned"
 FM=$ROOT/third_party/98fmplayer
-CPP=$(ls "$ROOT"/src/*.cpp | grep -vE '/(fluid_gm|r36s_port)\.cpp$'; ls "$HERE"/*.cpp)
-C="$ROOT/src/fm98.c $FM/fmdriver/fmdriver_pmd.c $FM/fmdriver/fmdriver_common.c $FM/fmdriver/ppz8.c $FM/libopna/opna.c $FM/libopna/opnafm.c $FM/libopna/opnassg.c $FM/libopna/opnassg-sinc-c.c $FM/libopna/opnadrum.c $FM/libopna/opnaadpcm.c $FM/libopna/opnatimer.c"
+CPP=$(ls "$ROOT"/src/*.cpp | grep -vE '/(fluid_gm|r36s_port)\.cpp$'; ls "$HERE"/*.cpp | grep -v /make_)
+C="$ROOT/src/fm98.c $FM/fmdriver/fmdriver_pmd.c $FM/fmdriver/fmdriver_common.c $FM/fmdriver/ppz8.c $FM/libopna/opna.c $FM/libopna/opnafm.c $FM/libopna/opnassg.c $FM/libopna/opnassg-sinc-c.c $FM/libopna/opnadrum.c $FM/libopna/opnaadpcm.c $FM/libopna/opnatimer.c $(ls "$ROOT"/third_party/open_jtalk/*.c "$ROOT"/third_party/hts_engine/*.c)"
 compile() {
   o="$OUT/obj/$(basename "$1").o"; d="${o%.o}.d"
   # Reuse an object only if nothing it was built from has changed, headers and
@@ -40,7 +40,7 @@ compile() {
   case "$1" in
     */native_main.cpp) "${CROSS}g++" $COMMON -std=gnu++20 -Dmain=pm2x_main -c "$1" -o "$o" ;;
     *.cpp) "${CROSS}g++" $COMMON -std=gnu++20 "-DPM2X_SOURCE_DIR=\"/3ds/pm2x\"" -c "$1" -o "$o" ;;
-    *) "${CROSS}gcc" $COMMON -O3 -std=gnu11 -I"$FM" -c "$1" -o "$o" ;;
+    *) "${CROSS}gcc" $COMMON -O3 -std=gnu11 -I"$FM" -DCHARSET_UTF_8 -c "$1" -o "$o" ;;
   esac || { echo "FAILED $1"; rm -f "$o"; return 1; }
 }
 export -f compile; export OUT CROSS COMMON FM HERE

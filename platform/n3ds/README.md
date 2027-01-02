@@ -42,6 +42,22 @@ Status and Profile pages are in English too. Small kana above the kanji
 (furigana) show how to read them, where there is room. The adventure map keeps
 the whole picture.
 
+## The voice
+
+A voice reads in Japanese: the title and question of a menu, what the characters say, the
+story, status pages, prices and effects. While it is on, the first tap on a button reads it
+and the second tap chooses it. Letters and numbers, as for names and birthdays, take one tap.
+"声 Voice" on the main menu turns it off or on; `voice.txt` keeps the choice.
+The music gets quieter while it speaks.
+
+The voice is made in the 3DS, without internet, by a small version of Open JTalk. Sexual
+lines are not read.
+
+Recordings can take its place. If `3ds/pm2x/voice.pack` is there, its lines are used and
+the small voice says only the rest, such as lines with your daughter's name. To make a pack,
+record the lines on a PC and build it with `make_voice_pack.cpp`, which describes the
+format. Recordings of the game's text are for your own use and not in this repository.
+
 ## The story in English
 
 When the game shows a text that has a translation, the English appears at the
@@ -93,6 +109,11 @@ The game draws 400 rows, the top screen has 240. The game also mixes colors from
 and dots of two colors, which turn into stripes when shrunk plainly. So the top screen averages
 four copies of the picture, one dot apart: mixed colors become even. It then sharpens the edges. Y shows part of the
 picture dot for dot, with the game's own rows.
+
+Letters 16 rows high end up with fewer than 10, too few for many kanji. So text in windows
+is laid over the small picture again with a bold font made for 12 rows, in the same place
+and color. Where rows stand too close for that, as in the name plate and in tables, the
+game's own letters stay. Y and the bottom screen always show the game's own letters.
 
 During a job or a lesson the bottom screen shows only its moving picture, dot for dot,
 with the English text below it.
@@ -154,6 +175,12 @@ change, on Windows and on Linux.
 | `platform/n3ds/n3ds_awards.cpp` | Achievements |
 | `platform/n3ds/n3ds_frame.cpp` | Draws only what changed |
 | `platform/n3ds/n3ds_files.cpp` | Writes files in the background |
+| `platform/n3ds/n3ds_letters.cpp`, `letters.bin` | Sharp letters on the top screen |
+| `platform/n3ds/n3ds_voice.cpp` | The voice: what to say when, recordings, sound |
+| `platform/n3ds/n3ds_voice_speech.cpp` | From text to speech, with Open JTalk |
+| `platform/n3ds/n3ds_voice_words.cpp` | Splits sentences into words |
+| `platform/n3ds/voice_words.dic`, `voice_mei.htsvoice` | Its dictionary and voice |
+| `platform/n3ds/make_letters.py`, `make_voice_dictionary.py`, `make_voice_pack.cpp` | Make those files |
 | `platform/n3ds/story_english.tsv` | English for the story |
 | `platform/n3ds/letter_english.tsv` | English for her letter, the results and the credits |
 | `platform/n3ds/kana_font.inc` | Furigana letters, from the Misaki font |
@@ -170,7 +197,8 @@ Based on https://github.com/Haro-anise/PM2X, commit 7af31c4. Changed engine file
 `src/pc98_script_session.cpp`, `src/pc98_script_session_natives_editor.cpp`,
 `src/pc98_script_session_natives_text.cpp`, `src/pc98_script_session_save.cpp`,
 `src/pmbasic_guest_memory.cpp`,
-`src/pmbasic_runtime.cpp`, `CMakeLists.txt`, `include/pm2/sdl_audio.hpp`,
+`src/pc98_vtx_writer.cpp`, `src/pmbasic_runtime.cpp`, `CMakeLists.txt`,
+`include/pm2/pc98_vtx_writer.hpp`, `include/pm2/sdl_audio.hpp`,
 `include/pm2/pc98_script_session.hpp`, `include/pm2/pmbasic_guest_memory.hpp`,
 `include/pm2/resource_index.hpp`, and `opnafm.c`, `opnassg.c` and `opnassg.h` in
 `third_party/98fmplayer/libopna`.

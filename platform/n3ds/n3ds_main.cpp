@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "n3ds_menu.hpp"
+#include "n3ds_voice.hpp"
 #include "pm2/sha256.hpp"
 
 int pm2x_main(int argc, char** argv);
@@ -141,13 +142,14 @@ int main(int, char**) {
     mkdir(kGame, 0777);
     chdir(kRoot);
     openLog();
-    std::fprintf(stderr, "PM2X 3DS test 19: started\n");
+    std::fprintf(stderr, "PM2X 3DS test 20: started\n");
 
     bool isNew = false;
     APT_CheckNew3DS(&isNew);
     if (!isNew) std::printf("This is not a New 3DS. It may be very\nslow or run out of memory.\n\n");
 
     n3dsAwardsOpen(std::string(kRoot) + "/awards.txt");
+    n3dsVoiceOpen(kRoot);
     n3dsStoryNotesOpen(std::string(kRoot) + "/story.txt");
     showConsole();
     int result = 1;
