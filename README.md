@@ -25,6 +25,63 @@ You need your own copy of the Japanese PC-98 game; no game data is included.
 
 The engine retains the original startup MIDI selection flow and resource mapping. FM uses `.M` tracks, MT-32 uses `.MMD` tracks, and General MIDI uses the corresponding GM variants. The startup menu only offers backends that pass their runtime checks.
 
+## Game files you need
+
+You supply these from your own copy of the original, unpatched Japanese PC-98 version,
+with its files copied off the floppies or from a hard disk install. Put them together in
+one folder (on the 3DS: `3ds/pm2x/game/`).
+
+| File | What it is | Needed |
+| --- | --- | --- |
+| `LIBINDEX.DIR` | Says which archive holds which file | Yes |
+| `NAMEFILE.EMS` | List of the game's file names | Yes |
+| `*.LBX` (59 files) | Archives with all scripts, pictures, maps and music | Yes, all of them |
+| `FONT.BMP` | The PC-98's letters. It was in the computer, not in the game | Yes, see below |
+| `PM2.EXE`, `PSHELL.EXE`, `INSTALL.COM` | The original program | No |
+| `11110006.A` to `.L` | Small files of 512 bytes | No |
+
+`FONT.BMP` is a black-and-white picture of 2048 x 2048 dots. Use a dump of a PC-98's font,
+or make one from a free font with `platform/n3ds/make_font.py`.
+
+Floppy images (`.FDI`, `.D88`, `.HDI`) do not work as they are: take the files out first.
+At start PM2X checks `LIBINDEX.DIR` and `TXRT.LBX`, which holds the main scripts. Patched
+games and versions for other computers (DOS, FM Towns, Windows) are not supported.
+
+## How the original game stores its data
+
+**Archives (`.LBX`).** Plain containers: the files one after another, then a table with
+20 bytes for each file (name, position, size), then 6 bytes with the number of files and
+where the table starts. `LIBINDEX.DIR` is a text file with name patterns such as `SSK*`,
+each followed by its archive and a letter for its floppy.
+
+| Inside | What it is |
+| --- | --- |
+| `.TXT` | Scripts: story, events and most rules |
+| `.PT1` | Pictures |
+| `.BNK`, `.MAP`, `.ATR` | Adventure maps and their pieces |
+| `.M` | FM music, for the PMD sound driver |
+| `.MMD` | MIDI music, for MT-32 and General MIDI |
+| `.EFC` | Sound effects |
+
+**Scripts (`.TXT`).** The text is Japanese in Shift-JIS, in the game's own language,
+PM-BASIC. It is packed, and starts with the bytes `01 04`. To read one:
+
+1. Subtract a repeating 6-byte key from the bytes after those two.
+2. Unpack. The data is a row of 16-bit numbers. With the top bit clear, the number says how
+   many 16-bit words follow as they are. With the top bit set, it says how many words to
+   copy from earlier text, and the next number says how many bytes back. Zero ends it.
+3. Put the kana back. Common hiragana are stored as one byte instead of two: `A0`-`DF` and
+   `0D`-`1F`. `0C` is a new line, `0B` is the end, and `02` and `03` switch half-width
+   katakana on and off.
+
+**Pictures (`.PT1`).** A row of parts. Each has a 12-byte header (kind, x, y, width in
+bytes, height, length) and data packed as in step 2, without the key. A picture part has
+four layers of one bit per dot, which together give 16 colors. Other parts hold a mask,
+for what is see-through, or a palette.
+
+The code is in `src/lbx.cpp`, `src/resource_index.cpp`, `src/script_decoder.cpp` and
+`src/pt1.cpp`.
+
 ## Build on Windows
 
 Download this project (green **Code** button, **Download ZIP**), unpack it, and:

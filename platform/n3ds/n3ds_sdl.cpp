@@ -307,10 +307,26 @@ void drawPart(float srcX, float srcY, float srcW, float srcH,
 // two colors. Shrunk plainly, 5 rows to 3, those turn into wide stripes. Four copies,
 // one dot apart both ways, averaged: each screen dot then holds as much of the one
 // color as of the other.
+//
+// That softens edges, so they are sharpened after: a wider average of the same kind,
+// which has no stripes either, is taken away, and the picture added again. Taking away
+// comes first because the screen cannot hold more than white.
+void blendWith(GPU_BLENDEQUATION equation, GPU_BLENDFACTOR below) {
+    C2D_Flush(); // what was drawn so far keeps the blending from before
+    C3D_AlphaBlend(equation, equation, GPU_SRC_ALPHA, below, GPU_SRC_ALPHA, below);
+}
 void drawWhole(float dstX, float dstY, float dstW, float dstH) {
-    for (int i = 0; i < 4; ++i)
-        drawPart(i & 2 ? 0.5F : -0.5F, kPictureY + (i & 1 ? 0.5F : -0.5F),
-                 kFrameW, kPictureH, dstX, dstY, dstW, dstH, 1.0F / float(i + 1));
+    constexpr float kSharpen = 0.5F;
+    const auto copy = [&](int i, float away, float opacity) {
+        drawPart(i & 2 ? away : -away, kPictureY + (i & 1 ? away : -away),
+                 kFrameW, kPictureH, dstX, dstY, dstW, dstH, opacity);
+    };
+    for (int i = 0; i < 4; ++i) copy(i, 0.5F, 1.0F / float(i + 1));
+    blendWith(GPU_BLEND_REVERSE_SUBTRACT, GPU_ONE);
+    for (int i = 0; i < 4; ++i) copy(i, 1.5F, kSharpen / 4);
+    blendWith(GPU_BLEND_ADD, GPU_ONE);
+    for (int i = 0; i < 4; ++i) copy(i, 0.5F, kSharpen / 4);
+    blendWith(GPU_BLEND_ADD, GPU_ONE_MINUS_SRC_ALPHA);
 }
 
 void drawMenu(float x, float y, float w, float h) {

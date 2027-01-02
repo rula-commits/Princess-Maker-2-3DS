@@ -10,6 +10,9 @@ Unofficial 3DS version of PM2X, the Princess Maker 2 engine. No game data is inc
    `TXRT.LBX`, `NAMEFILE.EMS` and all the others) to `3ds/pm2x/game/`.
 3. Put a PC-98 font there too, as `FONT.BMP` (see "The font").
 
+The [main README](../../README.md#game-files-you-need) lists every file and explains how the
+game stores its data.
+
 Only the original, unpatched Japanese PC-98 version works. PM2X checks this.
 Sound needs `sdmc:/3ds/dspfirm.cdc`, as in other homebrew (dump it with DSP1).
 
@@ -88,7 +91,7 @@ touch, font, sound and saving. Press X again there to try the menus.
 
 The game draws 400 rows, the top screen has 240. The game also mixes colors from rows
 and dots of two colors, which turn into stripes when shrunk plainly. So the top screen averages
-four copies of the picture, one dot apart: mixed colors become even. Y shows part of the
+four copies of the picture, one dot apart: mixed colors become even. It then sharpens the edges. Y shows part of the
 picture dot for dot, with the game's own rows.
 
 During a job or a lesson the bottom screen shows only its moving picture, dot for dot,
